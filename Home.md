@@ -1,7 +1,7 @@
 # Video.js Demo Project Wiki
 
 ## Project Overview
-A high-performance video player demonstration project showcasing enterprise-grade streaming capabilities for media companies like FOX, Disney, and Netflix.
+A high-performance video player demonstration project showcasing enterprise-grade streaming capabilities for major media companies and leading streaming services.
 
 ## Quick Navigation
 
@@ -51,9 +51,9 @@ A high-performance video player demonstration project showcasing enterprise-grad
 
 ## Target Employers
 
-Major media and streaming companies:
-- Netflix, Disney+, Hulu
-- FOX, NBC, CBS
-- Amazon Prime Video
-- Apple TV+
-- HBO Max / Discovery+
+Enterprise media organizations and streaming platforms:
+- Leading streaming services
+- Major broadcast networks
+- Premium streaming platforms
+- Global content providers
+- Enterprise media companies

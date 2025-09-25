@@ -31,7 +31,7 @@
 
 ## Executive Summary
 
-This document outlines the comprehensive requirements for a professional video player demonstration project designed to showcase production-ready implementation skills to leading media companies including Netflix, Disney, and FOX. The project emphasizes performance optimization, analytics capabilities, and enterprise-grade features that align with industry standards for streaming platforms.
+This document outlines the comprehensive requirements for a professional video player demonstration project designed to showcase production-ready implementation skills to leading media organizations and enterprise streaming platforms. The project emphasizes performance optimization, analytics capabilities, and enterprise-grade features that align with industry standards for streaming platforms.
 
 ## Project Overview
 
