@@ -3,86 +3,46 @@
 ## 🏠 Main
 - [[Home]]
 - [[Product Vision|Product-Vision]]
+- [[Project Requirements|Project-Requirements]]
 
 ## 📚 Knowledge Hub
-### Platforms
-- [[Platforms Overview|knowledge/platforms/README]]
-- [[Web Development|knowledge/platforms/web]]
-- [[iOS Development|knowledge/platforms/ios]]
-- [[Android Development|knowledge/platforms/android]]
-- [[Smart TV Apps|knowledge/platforms/smart-tv]]
+_Note: Full documentation available in repository folders_
 
-### Protocols & Codecs
-- [[Streaming Protocols|knowledge/protocols/README]]
-- [[Codecs Guide|knowledge/codecs/README]]
+### Available Now
+- `/knowledge/` - Platform, protocol, codec guides
+- `/projects/` - Complete project blueprints
+- `/quick-starts/` - Tutorials
+- `/references/` - API contracts & schemas
+- `/.claude/agents/` - Subagent definitions
 
-### Features & Architecture
-- [[Features Guide|knowledge/features/README]]
-- [[Architecture Patterns|knowledge/architecture/README]]
-- [[Testing Strategies|knowledge/testing/README]]
+## 🚀 Project Blueprints
+_Access via repository:_
+- `projects/players/web-player/`
+- `projects/players/ios-player/`
+- `projects/players/android-player/`
+- `projects/services/streaming-service/`
+- `projects/services/analytics-service/`
+- `projects/services/chat-service/`
+- `projects/services/drm-service/`
 
-## 🚀 Quick Starts
-- [[Web Player Tutorial|quick-starts/Building-Your-First-Web-Player]]
-- [[iOS Player Guide|quick-starts/iOS-Player-in-30-Minutes]]
-- [[Android Player Guide|quick-starts/Android-Player-Guide]]
-- [[Live Chat Integration|quick-starts/Adding-Live-Chat]]
-- [[Analytics Setup|quick-starts/Implementing-Analytics]]
+## 📖 Technical Docs
+_In repository:_
+- `development/Core-Engine-Specification.md`
+- `development/Input-Framework-Specification.md`
+- `development/Progressive-Protocol-Specification.md`
+- `architecture/Backend-Services-Architecture.md`
+- `architecture/Micro-Modular-Architecture.md`
 
-## 📋 Project Blueprints
+## 🛠️ Tools
+- `/tools/init-project.sh` - Project initializer
+- `/tools/README.md` - Usage guide
 
-### Player Blueprints
-- [[Web Player|projects/players/web-player/blueprint]]
-- [[iOS Player|projects/players/ios-player/blueprint]]
-- [[Android Player|projects/players/android-player/blueprint]]
+## 📊 Research & Analysis
+- [[Video.js Research|videojs-technical-research]]
+- [[Test Video Sources|test-video-sources]]
+- [[Analytics Tools|free-video-analytics-tools-guide]]
+- [[Product Strategy|Product-Strategy]]
+- [[User Vision|User-Vision]]
 
-### Service Blueprints
-- [[Streaming Service|projects/services/streaming-service/blueprint]]
-- [[Analytics Service|projects/services/analytics-service/blueprint]]
-- [[Chat Service|projects/services/chat-service/blueprint]]
-- [[DRM Service|projects/services/drm-service/blueprint]]
-
-## 🎭 Subagent Library
-### Shared Agents
-- [[Code Monkey|.claude/agents/code-monkey]]
-- [[Tester|.claude/agents/tester]]
-- [[Product Guy|.claude/agents/product-guy]]
-- [[API SDK Expert|.claude/agents/api-sdk-expert]]
-
-### Specialized Agents
-- [[UX Guy|.claude/agents/ux-guy]]
-- [[Platform Specialist|.claude/agents/platform-specialist]]
-- [[DB Manager|.claude/agents/db-manager]]
-- [[Blueprint Architect|.claude/agents/blueprint-architect]]
-- [[Knowledge Curator|.claude/agents/knowledge-curator]]
-- [[Template Generator|.claude/agents/template-generator]]
-
-## 📖 Technical Specifications
-
-### Core Specifications
-- [[Core Engine|development/Core-Engine-Specification]]
-- [[Input Framework|development/Input-Framework-Specification]]
-- [[Progressive Protocol|development/Progressive-Protocol-Specification]]
-
-### Architecture Docs
-- [[Backend Services|architecture/Backend-Services-Architecture]]
-- [[Micro-Modular Design|architecture/Micro-Modular-Architecture]]
-- [[Module Interfaces|development/Module-Interfaces]]
-
-### Development Methodology
-- [[TDD/SDD Approach|development/TDD-SDD-Methodology]]
-- [[Test Specifications|testing/Test-Specifications]]
-
-## 🔧 References
-- [[API Contracts|references/API-Contracts]]
-- [[Event Schemas|references/Event-Schemas]]
-- [[Configuration Templates|references/Configuration-Templates]]
-- [[Glossary|references/Glossary]]
-
-## 🛠️ Tools & Utilities
-- [[Project Initializer|tools/init-project]]
-- [[Blueprint Generator|tools/blueprint-generator]]
-
-## 📊 Legacy Documentation
-- [[Platform Support|Platform-Support]]
-- [[Technology Stack|Technology-Stack]]
-- [[Project Requirements|Project-Requirements]]
+---
+**Note**: GitHub Wiki flattens file structure. Access full knowledgebase via repository for nested documentation.
