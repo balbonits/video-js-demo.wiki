@@ -55,23 +55,103 @@ This video player serves as a technical portfolio piece that demonstrates deep u
 - Expects zero interruption during critical moments
 - Values real-time interaction capabilities
 
+### 2.3 User Journey Map
+
+```mermaid
+journey
+    title End-User Video Streaming Journey
+    section Discovery
+      Landing on Platform: 5: User
+      Browsing Content: 4: User
+      Finding Video: 5: User
+    section Engagement
+      Clicking Play: 5: User
+      Buffer Loading: 3: User, System
+      Quality Adjustment: 4: System
+      Watching Content: 5: User
+    section Interaction
+      Adjusting Volume: 5: User
+      Seeking Timeline: 5: User
+      Changing Quality: 4: User
+      Fullscreen Mode: 5: User
+    section Completion
+      Video Ends: 5: User, System
+      Recommendations: 4: System
+      Sharing/Rating: 3: User
+```
+
 ---
 
 ## 3. Key Differentiators
 
-### 3.1 Technical Excellence
+### 3.1 Player State Management
+
+```mermaid
+stateDiagram-v2
+    [*] --> Idle: Page Load
+
+    Idle --> Loading: User Clicks Play
+    Idle --> Error: Load Failed
+
+    Loading --> Buffering: Stream Connected
+    Loading --> Error: Connection Failed
+
+    Buffering --> Playing: Buffer Ready
+    Buffering --> Error: Stream Error
+
+    Playing --> Paused: User Pauses
+    Playing --> Buffering: Buffer Empty
+    Playing --> Seeking: User Seeks
+    Playing --> Ended: Video Complete
+    Playing --> Error: Playback Error
+
+    Paused --> Playing: User Resumes
+    Paused --> Seeking: User Seeks
+    Paused --> Idle: User Stops
+
+    Seeking --> Buffering: Seek Target Loading
+    Seeking --> Playing: Seek Complete
+    Seeking --> Paused: Seek While Paused
+
+    Ended --> Idle: Reset
+    Ended --> Playing: Replay
+
+    Error --> Idle: Reset
+    Error --> Retrying: Auto Retry
+
+    Retrying --> Loading: Retry Attempt
+    Retrying --> Error: Max Retries
+
+    note right of Playing
+        Monitor:
+        - Network Quality
+        - Buffer Health
+        - Frame Drops
+        - CPU Usage
+    end note
+
+    note left of Error
+        Error Types:
+        - Network Failure
+        - Decode Error
+        - DRM Error
+        - Format Error
+    end note
+```
+
+### 3.2 Technical Excellence
 - **Sub-3-Second Latency**: Demonstrates advanced buffering and optimization techniques
 - **Adaptive Bitrate Mastery**: Intelligent quality switching based on network conditions
 - **Cross-Platform Architecture**: Single codebase supporting web, mobile, and TV platforms
 - **Production-Ready Code**: Clean, documented, tested, and maintainable implementation
 
-### 3.2 Enterprise Features
+### 3.3 Enterprise Features
 - **Comprehensive Analytics**: Real-time metrics, QoS monitoring, and performance tracking
 - **DRM Integration Ready**: Architecture prepared for content protection systems
 - **CDN Optimization**: Multi-CDN support with intelligent failover
 - **Accessibility Compliance**: WCAG 2.1 AA compliant with full keyboard navigation
 
-### 3.3 Portfolio Demonstration Value
+### 3.4 Portfolio Demonstration Value
 - **Full-Stack Understanding**: Shows backend integration and frontend excellence
 - **Performance Optimization**: Demonstrates proficiency in web performance techniques
 - **Modern Tech Stack**: Uses current industry-standard technologies
@@ -79,9 +159,97 @@ This video player serves as a technical portfolio piece that demonstrates deep u
 
 ---
 
-## 4. Core Value Propositions
+## 4. Core Feature Architecture
 
-### 4.1 For Hiring Companies
+```mermaid
+mindmap
+  root((Video Player<br/>Features))
+    Core Playback
+      Media Support
+        HLS Streaming
+        DASH Protocol
+        MP4 Progressive
+        WebM Support
+      Controls
+        Play/Pause
+        Seek Bar
+        Volume Control
+        Speed Control
+        Quality Selector
+      Display Modes
+        Fullscreen
+        Picture-in-Picture
+        Theater Mode
+        Mini Player
+    Performance
+      Optimization
+        Lazy Loading
+        Code Splitting
+        Memory Management
+        Service Workers
+      Buffering
+        Intelligent Prefetch
+        Adaptive Buffer Size
+        Segment Caching
+        Bandwidth Detection
+      Network
+        Multi-CDN Support
+        Automatic Failover
+        Connection Recovery
+        Retry Logic
+    Analytics
+      QoS Metrics
+        Time to First Frame
+        Rebuffering Events
+        Bitrate Changes
+        Error Tracking
+      User Engagement
+        Watch Time
+        Interaction Events
+        Quality Preferences
+        Device Analytics
+      Performance
+        CPU Usage
+        Memory Consumption
+        Network Utilization
+        Frame Drops
+    Accessibility
+      Keyboard Support
+        Full Navigation
+        Shortcuts
+        Focus Management
+        Skip Navigation
+      Screen Readers
+        ARIA Labels
+        Live Regions
+        Announcements
+        Descriptions
+      Visual
+        High Contrast
+        Captions/Subtitles
+        Font Sizing
+        Color Adjustments
+    Developer Tools
+      Integration
+        NPM Package
+        CDN Distribution
+        Framework Adapters
+        Web Components
+      Customization
+        Plugin System
+        Event Hooks
+        Theme API
+        Configuration
+      Documentation
+        API Reference
+        Code Examples
+        Migration Guides
+        Best Practices
+```
+
+## 5. Core Value Propositions
+
+### 5.1 For Hiring Companies
 
 #### **Proven Technical Expertise**
 - Demonstrates ability to build complex, performance-critical applications
@@ -114,9 +282,9 @@ This video player serves as a technical portfolio piece that demonstrates deep u
 
 ---
 
-## 5. Success Metrics
+## 6. Success Metrics
 
-### 5.1 Performance KPIs
+### 6.1 Performance KPIs
 
 | Metric | Target | Measurement Method |
 |--------|--------|-------------------|
@@ -127,7 +295,45 @@ This video player serves as a technical portfolio piece that demonstrates deep u
 | **Quality Switch Time** | < 500ms | ABR algorithm monitoring |
 | **Memory Usage** | < 150MB baseline | Browser performance profiling |
 
-### 5.2 Technical Quality Metrics
+### 6.2 Success Metrics Dashboard
+
+```mermaid
+flowchart TB
+    subgraph Performance["🚀 Performance Metrics"]
+        TTFF["Time to First Frame<br/><1.5s"]
+        Rebuffer["Rebuffering Ratio<br/><0.5%"]
+        Latency["Stream Latency<br/><3s"]
+        Memory["Memory Usage<br/><150MB"]
+    end
+
+    subgraph Quality["✨ Quality Metrics"]
+        Coverage["Code Coverage<br/>>80%"]
+        Lighthouse["Lighthouse Score<br/>>95"]
+        Bundle["Bundle Size<br/><100KB"]
+        A11y["Accessibility<br/>100% WCAG"]
+    end
+
+    subgraph Business["📊 Business Impact"]
+        Success["Startup Success<br/>>99.5%"]
+        Uptime["Demo Uptime<br/>99.9%"]
+        Response["API Response<br/><100ms"]
+        Stars["GitHub Stars<br/>Community"]
+    end
+
+    Performance --> KPI["🎯 Key Performance<br/>Indicators"]
+    Quality --> KPI
+    Business --> KPI
+
+    KPI --> Goals["🏆 Product Success<br/>Enterprise-Ready Demo"]
+
+    style Performance fill:#e1f5fe
+    style Quality fill:#f3e5f5
+    style Business fill:#e8f5e9
+    style KPI fill:#fff3e0
+    style Goals fill:#ffebee
+```
+
+### 6.3 Technical Quality Metrics
 
 - **Code Coverage**: > 80% unit test coverage
 - **Lighthouse Score**: > 95 performance score
@@ -135,7 +341,7 @@ This video player serves as a technical portfolio piece that demonstrates deep u
 - **Accessibility Score**: 100% WCAG 2.1 AA compliance
 - **Documentation Coverage**: 100% public API documentation
 
-### 5.3 Portfolio Impact Metrics
+### 6.4 Portfolio Impact Metrics
 
 - **GitHub Stars**: Demonstrates community interest
 - **Code Quality Badges**: Shows commitment to excellence
@@ -144,9 +350,69 @@ This video player serves as a technical portfolio piece that demonstrates deep u
 
 ---
 
-## 6. MVP Features
+## 7. MVP Features
 
-### 6.1 Core Playback Features
+### 7.1 Core User Workflow
+
+```mermaid
+flowchart TD
+    Start([User Lands on Page]) --> Load[Load Player Component]
+    Load --> Check{Browser<br/>Support?}
+
+    Check -->|Supported| Init[Initialize Player]
+    Check -->|Not Supported| Fallback[Show Fallback UI]
+
+    Init --> Detect[Detect Network Speed]
+    Detect --> Select{Connection<br/>Quality?}
+
+    Select -->|High Speed| HD[Select HD Stream]
+    Select -->|Medium| SD[Select SD Stream]
+    Select -->|Low Speed| LD[Select Low Quality]
+
+    HD --> Buffer1[Buffer Initial Segments]
+    SD --> Buffer1
+    LD --> Buffer1
+
+    Buffer1 --> Ready{Buffer<br/>Sufficient?}
+    Ready -->|No| Buffer2[Continue Buffering]
+    Buffer2 --> Ready
+    Ready -->|Yes| Play[Start Playback]
+
+    Play --> Monitor[Monitor Performance]
+    Monitor --> Adapt{Network<br/>Change?}
+
+    Adapt -->|Improved| UpQuality[Increase Quality]
+    Adapt -->|Degraded| DownQuality[Decrease Quality]
+    Adapt -->|Stable| Continue[Continue Playback]
+
+    UpQuality --> Monitor
+    DownQuality --> Monitor
+    Continue --> Monitor
+
+    Monitor --> UserAction{User<br/>Action?}
+    UserAction -->|Seek| Seek[Flush Buffer & Reload]
+    UserAction -->|Pause| Pause[Pause & Keep Buffer]
+    UserAction -->|Quality Change| Manual[Switch Quality]
+    UserAction -->|Fullscreen| Full[Enter Fullscreen]
+
+    Seek --> Buffer1
+    Pause --> Resume{Resume?}
+    Resume -->|Yes| Play
+    Manual --> Buffer1
+    Full --> Monitor
+
+    Monitor --> End{Video<br/>Complete?}
+    End -->|No| Monitor
+    End -->|Yes| Complete([Show Recommendations])
+
+    style Start fill:#e8f5e9
+    style Complete fill:#e8f5e9
+    style Fallback fill:#ffebee
+    style Play fill:#e3f2fd
+    style Monitor fill:#fff3e0
+```
+
+### 7.2 Core Playback Features
 
 #### **Essential Functionality**
 - ✅ HLS/DASH adaptive streaming support
@@ -162,7 +428,7 @@ This video player serves as a technical portfolio piece that demonstrates deep u
 - ✅ Smooth quality transitions
 - ✅ Buffer management optimization
 
-### 6.2 Performance Features
+### 7.3 Performance Features
 
 #### **Optimization Techniques**
 - ✅ Preloading and prefetching strategies
@@ -171,7 +437,7 @@ This video player serves as a technical portfolio piece that demonstrates deep u
 - ✅ Lazy loading of non-critical features
 - ✅ Service worker for offline capability
 
-### 6.3 Analytics & Monitoring
+### 7.4 Analytics & Monitoring
 
 #### **Core Metrics**
 - ✅ Real-time quality of service (QoS) metrics
@@ -180,7 +446,7 @@ This video player serves as a technical portfolio piece that demonstrates deep u
 - ✅ Performance timeline visualization
 - ✅ Network condition monitoring
 
-### 6.4 Developer Experience
+### 7.5 Developer Experience
 
 #### **Integration Features**
 - ✅ NPM package distribution
@@ -191,9 +457,9 @@ This video player serves as a technical portfolio piece that demonstrates deep u
 
 ---
 
-## 7. Future Enhancements
+## 8. Future Enhancements
 
-### 7.1 Phase 2: Advanced Streaming (Q2 2025)
+### 8.1 Phase 2: Advanced Streaming (Q2 2025)
 
 #### **Ultra-Low Latency**
 - WebRTC implementation for < 1 second latency
@@ -207,7 +473,7 @@ This video player serves as a technical portfolio piece that demonstrates deep u
 - User behavior pattern analysis
 - Predictive buffering algorithms
 
-### 7.2 Phase 3: Enterprise Features (Q3 2025)
+### 8.2 Phase 3: Enterprise Features (Q3 2025)
 
 #### **Content Protection**
 - Multi-DRM support architecture
@@ -221,7 +487,7 @@ This video player serves as a technical portfolio piece that demonstrates deep u
 - Sign language overlay capability
 - Enhanced screen reader support
 
-### 7.3 Phase 4: Platform Expansion (Q4 2025)
+### 8.3 Phase 4: Platform Expansion (Q4 2025)
 
 #### **Native Integrations**
 - React Native module
@@ -235,7 +501,41 @@ This video player serves as a technical portfolio piece that demonstrates deep u
 - Multi-angle video switching
 - Synchronized multi-stream playback
 
-### 7.4 Innovation Roadmap
+### 8.4 Feature Roadmap Timeline
+
+```mermaid
+gantt
+    title Video Player Feature Roadmap 2025
+    dateFormat YYYY-MM-DD
+    axisFormat %b
+    section MVP Core
+        Core Player Development     :active, mvp1, 2025-01-01, 30d
+        Basic Controls              :active, mvp2, 2025-01-10, 20d
+        HLS/DASH Support           :active, mvp3, 2025-01-20, 25d
+        Analytics Foundation        :mvp4, 2025-02-01, 20d
+    section Phase 2 - Performance
+        WebRTC Integration         :crit, p2a, 2025-02-15, 45d
+        Sub-Second Optimization    :p2b, 2025-03-01, 30d
+        P2P CDN Research          :p2c, 2025-03-15, 30d
+        ML-based QoE              :p2d, 2025-04-01, 30d
+    section Phase 3 - Enterprise
+        Multi-DRM Architecture     :crit, p3a, 2025-04-15, 60d
+        Advanced Analytics         :p3b, 2025-05-01, 45d
+        Token Authentication       :p3c, 2025-05-15, 30d
+        Forensic Watermarking      :p3d, 2025-06-01, 45d
+    section Phase 4 - Platform
+        React Native Module        :p4a, 2025-07-01, 45d
+        Smart TV SDKs             :crit, p4b, 2025-07-15, 60d
+        Flutter Plugin            :p4c, 2025-08-01, 45d
+        Game Console Support      :p4d, 2025-09-01, 60d
+    section Innovation Track
+        360° Video Support        :inn1, 2025-09-15, 45d
+        VR/AR Streaming          :inn2, 2025-10-01, 60d
+        AI Auto-Captioning       :inn3, 2025-10-15, 45d
+        Multi-Stream Sync        :inn4, 2025-11-01, 60d
+```
+
+### 8.5 Innovation Roadmap Summary
 
 | Timeline | Feature Category | Key Deliverables |
 |----------|-----------------|------------------|
@@ -247,9 +547,9 @@ This video player serves as a technical portfolio piece that demonstrates deep u
 
 ---
 
-## 8. Technical Architecture Vision
+## 9. Technical Architecture Vision
 
-### 8.1 Design Principles
+### 9.1 Design Principles
 
 1. **Performance First**: Every feature evaluated for performance impact
 2. **Progressive Enhancement**: Core functionality works everywhere
@@ -257,7 +557,59 @@ This video player serves as a technical portfolio piece that demonstrates deep u
 4. **Observability**: Comprehensive monitoring and debugging capabilities
 5. **Security**: Defense-in-depth approach to content protection
 
-### 8.2 Technology Decisions
+### 9.2 Platform Strategy Architecture
+
+```mermaid
+mindmap
+  root((Video Player<br/>Platform))
+    Web Platform
+      Desktop Browsers
+        Chrome/Edge
+        Firefox
+        Safari
+      Mobile Web
+        iOS Safari
+        Android Chrome
+        Progressive Web App
+      Embedded
+        iframe Integration
+        Web Components
+        npm Package
+    Native Mobile
+      iOS
+        Native SDK
+        React Native Module
+        Flutter Plugin
+      Android
+        Native SDK
+        React Native Module
+        Flutter Plugin
+    Smart TV/OTT
+      TV Operating Systems
+        Android TV
+        Samsung Tizen
+        LG webOS
+        Roku
+      Game Consoles
+        PlayStation
+        Xbox
+        Nintendo Switch
+      Streaming Devices
+        Apple TV
+        Fire TV
+        Chromecast
+    Emerging Platforms
+      XR Platforms
+        Meta Quest
+        Apple Vision Pro
+        WebXR
+      IoT Displays
+        Digital Signage
+        Smart Displays
+        Vehicle Systems
+```
+
+### 9.3 Technology Decisions
 
 ```
 Core Stack:
@@ -271,9 +623,9 @@ Core Stack:
 
 ---
 
-## 9. Risk Mitigation
+## 10. Risk Mitigation
 
-### 9.1 Technical Risks
+### 10.1 Technical Risks
 
 | Risk | Impact | Mitigation Strategy |
 |------|--------|-------------------|
@@ -282,7 +634,7 @@ Core Stack:
 | Scale Testing | Medium | Load testing, performance budgets |
 | Security Vulnerabilities | High | Regular audits, dependency scanning |
 
-### 9.2 Portfolio Risks
+### 10.2 Portfolio Risks
 
 - **Over-Engineering**: Keep MVP focused on demonstrable skills
 - **Documentation Debt**: Maintain docs alongside development
@@ -290,16 +642,16 @@ Core Stack:
 
 ---
 
-## 10. Success Criteria
+## 11. Success Criteria
 
-### 10.1 Technical Achievement
+### 11.1 Technical Achievement
 - ✅ Achieves all performance targets
 - ✅ Passes accessibility audit
 - ✅ Clean code with >80% coverage
 - ✅ Comprehensive documentation
 - ✅ Live demo with 99.9% uptime
 
-### 10.2 Portfolio Impact
+### 11.2 Portfolio Impact
 - ✅ Demonstrates enterprise-level thinking
 - ✅ Shows modern development practices
 - ✅ Highlights performance optimization skills
@@ -308,7 +660,7 @@ Core Stack:
 
 ---
 
-## 11. Conclusion
+## 12. Conclusion
 
 This video player demonstration represents more than just a technical implementation—it's a comprehensive showcase of enterprise-grade software development capabilities. By focusing on performance, scalability, and production readiness, this project demonstrates the exact skills that media companies seek in their engineering teams.
 

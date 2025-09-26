@@ -23,44 +23,90 @@ This document outlines the enterprise-grade architecture for a high-performance 
 ### High-Level Architecture
 
 ```mermaid
-graph TB
-    subgraph "Client Layer"
-        WEB[Web App<br/>Next.js 14]
-        MOBILE[Mobile App<br/>React Native]
-        TV[Smart TV<br/>WebOS/Tizen]
+flowchart TB
+    subgraph ClientLayer["🖥️ Client Layer"]
+        direction LR
+        WEB["🌐 Web App<br/>Next.js 14<br/>SSR/SSG"]
+        MOBILE["📱 Mobile App<br/>React Native<br/>iOS/Android"]
+        TV["📺 Smart TV<br/>WebOS/Tizen<br/>Roku/Fire TV"]
+        DESKTOP["🖥️ Desktop<br/>Electron<br/>Win/Mac/Linux"]
     end
 
-    subgraph "Shared Core"
-        CORE[Video Player Core<br/>Video.js + Plugins]
-        STATE[State Manager<br/>Zustand/Jotai]
-        ANALYTICS[Analytics Engine]
+    subgraph SharedCore["⚙️ Shared Core Layer"]
+        direction LR
+        CORE["🎥 Video Player Core<br/>Video.js 8.x<br/>+ Custom Plugins"]
+        STATE["🔄 State Manager<br/>Zustand (Global)<br/>Jotai (Atomic)"]
+        ANALYTICS["📊 Analytics Engine<br/>Event Collection<br/>QoE Metrics"]
+        CACHE_MGR["💾 Cache Manager<br/>L1/L2/L3 Strategy"]
     end
 
-    subgraph "Backend Services"
-        CDN[CDN<br/>CloudFront]
-        STREAM[Streaming Server<br/>HLS/DASH]
-        API[API Gateway<br/>Next.js API Routes]
-        METRICS[Metrics Service<br/>Time Series DB]
+    subgraph BackendServices["☁️ Backend Services"]
+        direction LR
+        CDN["🌍 CDN Layer<br/>CloudFront<br/>Multi-Region"]
+        STREAM["📡 Streaming Server<br/>HLS/DASH<br/>Adaptive Bitrate"]
+        API["🔌 API Gateway<br/>Next.js API Routes<br/>GraphQL/REST"]
+        METRICS["📈 Metrics Service<br/>InfluxDB<br/>Prometheus"]
+        DRM["🔐 DRM Service<br/>Widevine/FairPlay<br/>PlayReady"]
     end
 
-    subgraph "Data Layer"
-        CACHE[Redis Cache]
-        DB[(PostgreSQL)]
-        S3[S3 Bucket<br/>Video Storage]
+    subgraph DataLayer["💾 Data Persistence Layer"]
+        direction LR
+        CACHE["⚡ Redis Cache<br/>Session/Config<br/>Hot Data"]
+        DB[("🗄️ PostgreSQL<br/>User Data<br/>Metadata")]
+        S3["📦 S3 Storage<br/>Video Files<br/>Thumbnails"]
+        TSDB[("📊 TimescaleDB<br/>Analytics<br/>Time Series")]
     end
 
-    WEB --> CORE
-    MOBILE --> CORE
-    TV --> CORE
-    CORE --> STATE
+    subgraph EdgeLayer["🌐 Edge Infrastructure"]
+        direction LR
+        EDGE["🚀 Edge Functions<br/>Cloudflare Workers"]
+        WAF["🛡️ WAF<br/>DDoS Protection"]
+        LB["⚖️ Load Balancer<br/>Geographic Routing"]
+    end
+
+    %% Client connections
+    WEB --> LB
+    MOBILE --> LB
+    TV --> LB
+    DESKTOP --> LB
+
+    %% Edge to Core
+    LB --> EDGE
+    EDGE --> WAF
+    WAF --> CORE
+
+    %% Core interactions
+    CORE <--> STATE
     CORE --> ANALYTICS
+    CORE --> CACHE_MGR
+    STATE --> CACHE_MGR
+
+    %% Backend connections
     CORE --> CDN
-    CDN --> STREAM
+    CDN <--> STREAM
     ANALYTICS --> API
     API --> METRICS
-    API --> CACHE
-    API --> DB
-    STREAM --> S3
+    STREAM --> DRM
+
+    %% Data layer connections
+    API <--> CACHE
+    API <--> DB
+    STREAM <--> S3
+    METRICS --> TSDB
+    CACHE_MGR <--> CACHE
+
+    %% Styling
+    classDef client fill:#e1f5ff,stroke:#0288d1,stroke-width:2px
+    classDef core fill:#fff3e0,stroke:#f57c00,stroke-width:2px
+    classDef backend fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px
+    classDef data fill:#e8f5e9,stroke:#388e3c,stroke-width:2px
+    classDef edge fill:#fce4ec,stroke:#c2185b,stroke-width:2px
+
+    class WEB,MOBILE,TV,DESKTOP client
+    class CORE,STATE,ANALYTICS,CACHE_MGR core
+    class CDN,STREAM,API,METRICS,DRM backend
+    class CACHE,DB,S3,TSDB data
+    class EDGE,WAF,LB edge
 ```
 
 ### Technology Stack
@@ -78,69 +124,123 @@ graph TB
 
 ### Component Hierarchy
 
-```
-src/
-├── app/                          # Next.js App Router
-│   ├── layout.tsx               # Root layout with providers
-│   ├── page.tsx                 # Home page
-│   ├── watch/
-│   │   └── [id]/
-│   │       └── page.tsx         # Video player page
-│   └── api/
-│       ├── analytics/
-│       ├── streaming/
-│       └── metrics/
-│
-├── components/
-│   ├── player/
-│   │   ├── VideoPlayer.tsx      # Main player wrapper
-│   │   ├── PlayerCore.tsx       # Video.js integration
-│   │   ├── PlayerControls.tsx   # Custom control bar
-│   │   ├── PlayerOverlay.tsx    # Overlays and modals
-│   │   └── PlayerContext.tsx    # Player context provider
-│   │
-│   ├── ui/
-│   │   ├── Button/
-│   │   ├── Modal/
-│   │   └── Toast/
-│   │
-│   └── features/
-│       ├── playlist/
-│       ├── recommendations/
-│       └── settings/
-│
-├── lib/
-│   ├── player/
-│   │   ├── videojs-setup.ts     # Video.js configuration
-│   │   ├── player-factory.ts    # Player instance factory
-│   │   └── player-events.ts     # Event handling
-│   │
-│   ├── streaming/
-│   │   ├── hls-manager.ts       # HLS stream management
-│   │   ├── dash-manager.ts      # DASH stream management
-│   │   └── adaptive-bitrate.ts  # ABR logic
-│   │
-│   └── analytics/
-│       ├── collector.ts          # Metrics collection
-│       ├── reporter.ts           # Analytics reporting
-│       └── performance.ts        # Performance monitoring
-│
-├── hooks/
-│   ├── usePlayer.ts              # Player hook
-│   ├── usePlayerState.ts        # Player state hook
-│   ├── useAnalytics.ts          # Analytics hook
-│   └── useMediaQuery.ts         # Responsive design
-│
-├── stores/
-│   ├── playerStore.ts            # Player state store
-│   ├── settingsStore.ts         # User settings
-│   └── analyticsStore.ts        # Analytics buffer
-│
-└── plugins/
-    ├── quality-selector/
-    ├── thumbnails/
-    ├── analytics/
-    └── chromecast/
+```mermaid
+flowchart TD
+    subgraph AppRouter["📁 App Router (Next.js 14)"]
+        LAYOUT["🎨 layout.tsx<br/>Root Layout + Providers"]
+        PAGE["🏠 page.tsx<br/>Home Page"]
+        WATCH["▶️ watch/[id]/page.tsx<br/>Video Player Page"]
+        API["🔌 API Routes<br/>analytics/ | streaming/ | metrics/"]
+    end
+
+    subgraph Components["🧩 Component Layer"]
+        subgraph PlayerComponents["🎥 Player Components"]
+            VP["VideoPlayer.tsx<br/>Main Wrapper"]
+            PC["PlayerCore.tsx<br/>Video.js Integration"]
+            CTRL["PlayerControls.tsx<br/>Custom Controls"]
+            OVLY["PlayerOverlay.tsx<br/>Overlays & Modals"]
+            CTX["PlayerContext.tsx<br/>Context Provider"]
+        end
+
+        subgraph UIComponents["🎨 UI Components"]
+            BTN["Button/<br/>Reusable Buttons"]
+            MDL["Modal/<br/>Dialog System"]
+            TST["Toast/<br/>Notifications"]
+        end
+
+        subgraph Features["⭐ Feature Components"]
+            PLAY["playlist/<br/>Playlist Manager"]
+            REC["recommendations/<br/>AI Recommendations"]
+            SET["settings/<br/>Player Settings"]
+        end
+    end
+
+    subgraph Libraries["📚 Core Libraries"]
+        subgraph PlayerLib["🎬 Player Library"]
+            VJSSETUP["videojs-setup.ts<br/>Configuration"]
+            FACTORY["player-factory.ts<br/>Instance Factory"]
+            EVENTS["player-events.ts<br/>Event Handling"]
+        end
+
+        subgraph StreamingLib["📡 Streaming Library"]
+            HLS["hls-manager.ts<br/>HLS Management"]
+            DASH["dash-manager.ts<br/>DASH Management"]
+            ABR["adaptive-bitrate.ts<br/>ABR Algorithm"]
+        end
+
+        subgraph AnalyticsLib["📊 Analytics Library"]
+            COLLECT["collector.ts<br/>Metrics Collection"]
+            REPORT["reporter.ts<br/>Data Reporting"]
+            PERF["performance.ts<br/>Perf Monitoring"]
+        end
+    end
+
+    subgraph StateManagement["🔄 State Management"]
+        subgraph Hooks["🪝 Custom Hooks"]
+            H_PLAYER["usePlayer"]
+            H_STATE["usePlayerState"]
+            H_ANALYTICS["useAnalytics"]
+            H_MEDIA["useMediaQuery"]
+        end
+
+        subgraph Stores["💾 State Stores"]
+            S_PLAYER["playerStore<br/>Zustand"]
+            S_SETTINGS["settingsStore<br/>Zustand"]
+            S_ANALYTICS["analyticsStore<br/>Jotai"]
+        end
+    end
+
+    subgraph Plugins["🔌 Plugin System"]
+        P_QUALITY["quality-selector/<br/>Resolution Control"]
+        P_THUMB["thumbnails/<br/>Preview Thumbnails"]
+        P_ANALYTICS["analytics/<br/>Event Tracking"]
+        P_CAST["chromecast/<br/>Cast Support"]
+    end
+
+    %% Relationships
+    LAYOUT --> PAGE
+    LAYOUT --> WATCH
+    WATCH --> VP
+    VP --> PC
+    VP --> CTRL
+    VP --> OVLY
+    VP --> CTX
+
+    PC --> VJSSETUP
+    PC --> FACTORY
+    PC --> EVENTS
+
+    VP --> H_PLAYER
+    H_PLAYER --> S_PLAYER
+    H_STATE --> S_PLAYER
+    H_ANALYTICS --> S_ANALYTICS
+
+    PC --> HLS
+    PC --> DASH
+    HLS --> ABR
+    DASH --> ABR
+
+    VP --> COLLECT
+    COLLECT --> REPORT
+    COLLECT --> PERF
+
+    PC --> P_QUALITY
+    PC --> P_THUMB
+    PC --> P_ANALYTICS
+    PC --> P_CAST
+
+    %% Styling
+    classDef app fill:#e3f2fd,stroke:#1976d2,stroke-width:2px
+    classDef component fill:#fff9c4,stroke:#f9a825,stroke-width:2px
+    classDef lib fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px
+    classDef state fill:#e0f2f1,stroke:#00695c,stroke-width:2px
+    classDef plugin fill:#fce4ec,stroke:#c2185b,stroke-width:2px
+
+    class LAYOUT,PAGE,WATCH,API app
+    class VP,PC,CTRL,OVLY,CTX,BTN,MDL,TST,PLAY,REC,SET component
+    class VJSSETUP,FACTORY,EVENTS,HLS,DASH,ABR,COLLECT,REPORT,PERF lib
+    class H_PLAYER,H_STATE,H_ANALYTICS,H_MEDIA,S_PLAYER,S_SETTINGS,S_ANALYTICS state
+    class P_QUALITY,P_THUMB,P_ANALYTICS,P_CAST plugin
 ```
 
 ### Component Design Principles
@@ -250,26 +350,119 @@ export const playbackHealthAtom = atom((get) => {
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Idle: Initialize
+    [*] --> Idle: Initialize Player
+
+    state Idle {
+        [*] --> Uninitialized
+        Uninitialized --> Initialized: Setup Complete
+    }
+
     Idle --> Loading: Load Video
+
+    state Loading {
+        [*] --> FetchingManifest
+        FetchingManifest --> ParsingManifest: Manifest Received
+        ParsingManifest --> LoadingSegments: Parse Complete
+        LoadingSegments --> PreBuffering: Initial Segments Loaded
+    }
+
     Loading --> Ready: Video Loaded
     Loading --> Error: Load Failed
 
-    Ready --> Playing: Play
-    Playing --> Paused: Pause
-    Playing --> Buffering: Buffer Empty
+    state Ready {
+        [*] --> Standby
+        Standby --> AutoplayCheck: Check Autoplay
+        AutoplayCheck --> WaitingForUser: Autoplay Blocked
+        AutoplayCheck --> StartPlayback: Autoplay Allowed
+    }
+
+    Ready --> Playing: User Play / Autoplay
+
+    state Playing {
+        [*] --> NormalPlayback
+        NormalPlayback --> QualitySwitch: ABR Trigger
+        QualitySwitch --> NormalPlayback: Switch Complete
+        NormalPlayback --> NetworkThrottle: Bandwidth Drop
+        NetworkThrottle --> NormalPlayback: Bandwidth Restored
+    }
+
+    Playing --> Paused: User Pause
+    Playing --> Buffering: Buffer Exhausted
+
+    state Buffering {
+        [*] --> BufferEmpty
+        BufferEmpty --> BufferFilling: Loading Data
+        BufferFilling --> BufferHealthy: Threshold Met
+        BufferHealthy --> [*]: Resume Playback
+    }
+
     Buffering --> Playing: Buffer Ready
-    Paused --> Playing: Resume
+    Buffering --> Error: Buffer Timeout
+    Paused --> Playing: User Resume
 
-    Playing --> Seeking: Seek
-    Paused --> Seeking: Seek
-    Seeking --> Playing: Seek Complete
-    Seeking --> Paused: Seek Complete
+    state Seeking {
+        [*] --> SeekStart
+        SeekStart --> FlushBuffer: Clear Old Data
+        FlushBuffer --> LoadNewSegments: Fetch Target Time
+        LoadNewSegments --> SeekComplete: Data Ready
+    }
 
-    Playing --> Ended: Video End
+    Playing --> Seeking: User Seek
+    Paused --> Seeking: User Seek
+    Seeking --> Playing: Seek Complete (was playing)
+    Seeking --> Paused: Seek Complete (was paused)
+    Seeking --> Error: Seek Failed
+
+    Playing --> Ended: Video Complete
+
+    state Ended {
+        [*] --> ShowEndScreen
+        ShowEndScreen --> NextVideo: Playlist Active
+        ShowEndScreen --> ReplayOption: Single Video
+    }
+
     Ended --> Ready: Replay
+    Ended --> Loading: Load Next
 
-    Error --> Idle: Reset
+    state Error {
+        [*] --> ErrorDetection
+        ErrorDetection --> NetworkError: Connection Issue
+        ErrorDetection --> MediaError: Decode Error
+        ErrorDetection --> DRMError: License Error
+        ErrorDetection --> FatalError: Unrecoverable
+
+        NetworkError --> RetryLogic: Attempt Recovery
+        MediaError --> FallbackQuality: Try Lower Quality
+        DRMError --> LicenseRefresh: Renew License
+
+        RetryLogic --> Loading: Retry Success
+        RetryLogic --> FatalError: Max Retries
+    }
+
+    Error --> Idle: User Reset
+    Error --> Loading: Auto Retry
+
+    %% Annotations for critical paths
+    note right of Playing
+        Critical Performance Zone:
+        - Monitor dropped frames
+        - Track buffer health
+        - Adjust quality dynamically
+    end note
+
+    note left of Buffering
+        User Experience Impact:
+        - Show loading spinner
+        - Display buffer progress
+        - Estimate wait time
+    end note
+
+    note right of Error
+        Recovery Strategies:
+        - Exponential backoff
+        - Quality degradation
+        - Fallback sources
+    end note
 ```
 
 ## Performance Architecture
@@ -364,21 +557,66 @@ class PerformanceMonitor {
 }
 ```
 
-### Performance Metrics
+### Performance Metrics Dashboard
 
-```ascii
-┌─────────────────────────────────────────────────────────────┐
-│                    Performance Dashboard                     │
-├─────────────────────────────────────────────────────────────┤
-│  Startup Time:     < 1s   ████████░░  80%                  │
-│  Time to First Frame: 0.3s                                  │
-│  Buffer Ratio:     > 10s  ██████████  100%                 │
-│  Rebuffer Rate:    < 1%   ██████████  100%                 │
-│  Bitrate Stability: 95%   █████████░  95%                  │
-│  Frame Drop Rate:  < 0.1% ██████████  100%                 │
-│                                                              │
-│  P50 Latency: 12ms   P95 Latency: 45ms   P99 Latency: 89ms │
-└─────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart LR
+    subgraph Metrics["📊 Real-time Performance Metrics"]
+        direction TB
+
+        subgraph LoadingMetrics["⏱️ Loading Performance"]
+            M1["🚀 Startup Time<br/>Target: < 1s<br/>Current: 0.8s ✅"]
+            M2["⏳ Time to First Frame<br/>Target: < 500ms<br/>Current: 300ms ✅"]
+            M3["📥 Manifest Load<br/>Target: < 200ms<br/>Current: 150ms ✅"]
+        end
+
+        subgraph BufferMetrics["💾 Buffer Health"]
+            B1["📊 Buffer Ratio<br/>Target: > 10s<br/>Current: 12s ✅"]
+            B2["🔄 Rebuffer Rate<br/>Target: < 1%<br/>Current: 0.3% ✅"]
+            B3["⏸️ Stall Duration<br/>Target: < 100ms<br/>Current: 50ms ✅"]
+        end
+
+        subgraph QualityMetrics["🎬 Quality Metrics"]
+            Q1["📈 Bitrate Stability<br/>Target: > 90%<br/>Current: 95% ✅"]
+            Q2["🖼️ Frame Drop Rate<br/>Target: < 0.1%<br/>Current: 0.05% ✅"]
+            Q3["🎯 Resolution Score<br/>1080p: 85%<br/>4K: 15%"]
+        end
+
+        subgraph NetworkMetrics["🌐 Network Performance"]
+            N1["📡 Bandwidth Usage<br/>Avg: 5.2 Mbps<br/>Peak: 12 Mbps"]
+            N2["⚡ CDN Response<br/>P50: 12ms<br/>P95: 45ms<br/>P99: 89ms"]
+            N3["🔄 Retry Rate<br/>Target: < 2%<br/>Current: 0.8% ✅"]
+        end
+    end
+
+    subgraph QoEScore["🏆 Quality of Experience"]
+        direction TB
+        SCORE["Overall QoE Score<br/>🟢 94/100<br/>Excellent"]
+
+        subgraph Breakdown["Score Breakdown"]
+            SC1["Loading: 18/20"]
+            SC2["Stability: 28/30"]
+            SC3["Quality: 24/25"]
+            SC4["Responsiveness: 24/25"]
+        end
+    end
+
+    LoadingMetrics --> SCORE
+    BufferMetrics --> SCORE
+    QualityMetrics --> SCORE
+    NetworkMetrics --> SCORE
+
+    SCORE --> Breakdown
+
+    %% Styling
+    classDef good fill:#c8e6c9,stroke:#2e7d32,stroke-width:2px
+    classDef warning fill:#fff3e0,stroke:#f57c00,stroke-width:2px
+    classDef metric fill:#e1f5fe,stroke:#0277bd,stroke-width:2px
+    classDef score fill:#f3e5f5,stroke:#6a1b9a,stroke-width:2px
+
+    class M1,M2,M3,B1,B2,B3,Q1,Q2,N3 good
+    class Q3,N1,N2 metric
+    class SCORE,SC1,SC2,SC3,SC4 score
 ```
 
 ## Streaming Architecture
@@ -528,47 +766,156 @@ class ABRController {
 }
 ```
 
-### Streaming Architecture Diagram
+### Streaming Architecture Pipeline
 
 ```mermaid
-graph LR
-    subgraph "Content Delivery"
-        ORIGIN[Origin Server]
-        CDN1[CDN Edge 1]
-        CDN2[CDN Edge 2]
-        CDN3[CDN Edge 3]
+flowchart TB
+    subgraph ContentOrigin["🎬 Content Origin"]
+        ENCODER["🎞️ Video Encoder<br/>H.264/H.265/AV1"]
+        PACKAGER["📦 Stream Packager<br/>Multi-bitrate Encoding"]
+        SEGMENTER["✂️ Segmenter<br/>2-10s Chunks"]
+        DRM_PKG["🔐 DRM Packager<br/>Encryption"]
     end
 
-    subgraph "Streaming Protocol"
-        HLS[HLS Segments]
-        DASH[DASH Segments]
-        MANIFEST[Manifest Files]
+    subgraph CDNDistribution["🌍 Global CDN Distribution"]
+        ORIGIN_CDN["🏢 Origin Server<br/>Master Copy"]
+
+        subgraph EdgeNetwork["Edge Locations"]
+            CDN_US["🇺🇸 US Edge<br/>N. Virginia"]
+            CDN_EU["🇪🇺 EU Edge<br/>Frankfurt"]
+            CDN_ASIA["🇯🇵 Asia Edge<br/>Tokyo"]
+            CDN_SA["🇧🇷 SA Edge<br/>São Paulo"]
+        end
+
+        CACHE["💾 Edge Cache<br/>Hot Content"]
     end
 
-    subgraph "Client Player"
-        PARSER[Manifest Parser]
-        ABR[ABR Controller]
-        BUFFER[Buffer Manager]
-        DECODER[Video Decoder]
-        RENDER[Renderer]
+    subgraph StreamingProtocols["📡 Adaptive Streaming"]
+        subgraph HLSStream["HLS Pipeline"]
+            HLS_MASTER["📋 Master Playlist<br/>.m3u8"]
+            HLS_VAR["📊 Variant Playlists<br/>Quality Levels"]
+            HLS_SEG["🎞️ TS Segments<br/>.ts files"]
+        end
+
+        subgraph DASHStream["DASH Pipeline"]
+            DASH_MPD["📋 MPD Manifest<br/>.mpd"]
+            DASH_ADAPT["📊 Adaptation Sets<br/>Quality/Language"]
+            DASH_SEG["🎞️ Segments<br/>.m4s files"]
+        end
+
+        subgraph SmoothStream["Smooth Streaming"]
+            SMOOTH_MAN["📋 Manifest<br/>.ism"]
+            SMOOTH_SEG["🎞️ Fragments<br/>.ismv"]
+        end
     end
 
-    ORIGIN --> CDN1
-    ORIGIN --> CDN2
-    ORIGIN --> CDN3
+    subgraph ClientPlayer["📱 Client-Side Player"]
+        subgraph NetworkLayer["Network Layer"]
+            FETCH["⬇️ Segment Fetcher<br/>HTTP/2 + QUIC"]
+            PREFETCH["🔮 Prefetcher<br/>Predictive Loading"]
+            RETRY["🔄 Retry Logic<br/>Exponential Backoff"]
+        end
 
-    CDN1 --> HLS
-    CDN2 --> DASH
-    CDN3 --> MANIFEST
+        subgraph ProcessingLayer["Processing Layer"]
+            PARSER["📖 Manifest Parser<br/>Playlist Processor"]
+            ABR["🎯 ABR Algorithm<br/>Quality Selection"]
+            BUFFER["💾 Buffer Manager<br/>Jitter Buffer"]
+        end
 
-    MANIFEST --> PARSER
-    HLS --> BUFFER
-    DASH --> BUFFER
+        subgraph DecodingLayer["Decoding Layer"]
+            DEMUX["🔀 Demuxer<br/>Container Parser"]
+            DECODER["🖥️ Video Decoder<br/>Hardware Accel"]
+            AUDIO_DEC["🔊 Audio Decoder<br/>AAC/Opus"]
+        end
 
+        subgraph RenderingLayer["Rendering Layer"]
+            COMPOSITOR["🎨 Compositor<br/>Frame Buffer"]
+            RENDER["🖼️ Renderer<br/>WebGL/Canvas"]
+            VSYNC["🔄 VSync<br/>Frame Timing"]
+        end
+    end
+
+    subgraph QualityControl["📊 Quality Monitoring"]
+        QOE["⭐ QoE Monitor<br/>User Experience"]
+        METRICS["📈 Metrics Collector<br/>Performance Data"]
+        ANALYTICS["📊 Analytics<br/>Real-time Dashboard"]
+    end
+
+    %% Content Pipeline Flow
+    ENCODER --> PACKAGER
+    PACKAGER --> SEGMENTER
+    SEGMENTER --> DRM_PKG
+    DRM_PKG --> ORIGIN_CDN
+
+    %% CDN Distribution
+    ORIGIN_CDN --> CDN_US
+    ORIGIN_CDN --> CDN_EU
+    ORIGIN_CDN --> CDN_ASIA
+    ORIGIN_CDN --> CDN_SA
+
+    CDN_US --> CACHE
+    CDN_EU --> CACHE
+    CDN_ASIA --> CACHE
+    CDN_SA --> CACHE
+
+    %% Protocol Generation
+    CACHE --> HLS_MASTER
+    HLS_MASTER --> HLS_VAR
+    HLS_VAR --> HLS_SEG
+
+    CACHE --> DASH_MPD
+    DASH_MPD --> DASH_ADAPT
+    DASH_ADAPT --> DASH_SEG
+
+    CACHE --> SMOOTH_MAN
+    SMOOTH_MAN --> SMOOTH_SEG
+
+    %% Client Fetching
+    HLS_SEG --> FETCH
+    DASH_SEG --> FETCH
+    SMOOTH_SEG --> FETCH
+
+    FETCH --> PREFETCH
+    FETCH --> RETRY
+    PREFETCH --> PARSER
+
+    %% Processing
+    HLS_MASTER --> PARSER
+    DASH_MPD --> PARSER
     PARSER --> ABR
     ABR --> BUFFER
-    BUFFER --> DECODER
-    DECODER --> RENDER
+    FETCH --> BUFFER
+
+    %% Decoding
+    BUFFER --> DEMUX
+    DEMUX --> DECODER
+    DEMUX --> AUDIO_DEC
+
+    %% Rendering
+    DECODER --> COMPOSITOR
+    AUDIO_DEC --> COMPOSITOR
+    COMPOSITOR --> RENDER
+    RENDER --> VSYNC
+
+    %% Quality Monitoring
+    ABR --> QOE
+    BUFFER --> QOE
+    DECODER --> METRICS
+    QOE --> ANALYTICS
+    METRICS --> ANALYTICS
+
+    %% Styling
+    classDef origin fill:#fff3e0,stroke:#ef6c00,stroke-width:2px
+    classDef cdn fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px
+    classDef protocol fill:#e3f2fd,stroke:#1565c0,stroke-width:2px
+    classDef client fill:#f3e5f5,stroke:#6a1b9a,stroke-width:2px
+    classDef quality fill:#fce4ec,stroke:#c2185b,stroke-width:2px
+
+    class ENCODER,PACKAGER,SEGMENTER,DRM_PKG origin
+    class ORIGIN_CDN,CDN_US,CDN_EU,CDN_ASIA,CDN_SA,CACHE cdn
+    class HLS_MASTER,HLS_VAR,HLS_SEG,DASH_MPD,DASH_ADAPT,DASH_SEG,SMOOTH_MAN,SMOOTH_SEG protocol
+    class FETCH,PREFETCH,RETRY,PARSER,ABR,BUFFER,DEMUX,DECODER,AUDIO_DEC,COMPOSITOR,RENDER,VSYNC client
+    class QOE,METRICS,ANALYTICS quality
 ```
 
 ## Analytics Pipeline
@@ -673,32 +1020,190 @@ interface PerformanceMetrics {
 }
 ```
 
-### Analytics Pipeline Flow
+### Analytics Data Flow Pipeline
 
-```ascii
-┌─────────────┐     ┌──────────────┐     ┌──────────────┐
-│   Player    │────▶│  Collector   │────▶│   Worker     │
-│   Events    │     │   (Client)   │     │  (Process)   │
-└─────────────┘     └──────────────┘     └──────────────┘
-                            │                     │
-                            ▼                     ▼
-                    ┌──────────────┐     ┌──────────────┐
-                    │  Event Queue │     │  Batch API   │
-                    │   (Buffer)   │     │   (Upload)   │
-                    └──────────────┘     └──────────────┘
-                                                 │
-                    ┌────────────────────────────┼────────────────────────┐
-                    ▼                            ▼                        ▼
-            ┌──────────────┐          ┌──────────────┐         ┌──────────────┐
-            │  Time Series │          │   Real-time  │         │   Warehouse  │
-            │   Database   │          │   Analytics  │         │  (BigQuery)  │
-            └──────────────┘          └──────────────┘         └──────────────┘
-                    │                          │                         │
-                    ▼                          ▼                         ▼
-            ┌──────────────┐          ┌──────────────┐         ┌──────────────┐
-            │   Grafana    │          │   Dashboard  │         │   Reports    │
-            │  Monitoring  │          │  (Real-time) │         │  (Business)  │
-            └──────────────┘          └──────────────┘         └──────────────┘
+```mermaid
+sequenceDiagram
+    participant Player as 🎥 Video Player
+    participant Collector as 📊 Event Collector
+    participant Worker as ⚙️ Web Worker
+    participant Queue as 📦 Event Queue
+    participant API as 🔌 Batch API
+    participant Stream as 🌊 Stream Processor
+    participant TSDB as 📈 TimescaleDB
+    participant RT as ⚡ Real-time Analytics
+    participant BQ as 🏢 BigQuery
+    participant Dash as 📊 Dashboard
+    participant Grafana as 📉 Grafana
+    participant Reports as 📑 Business Reports
+
+    %% Event Collection Flow
+    Player->>Collector: Player Events<br/>(play, pause, seek, error)
+    Player->>Collector: Performance Metrics<br/>(buffer, bitrate, frames)
+    Player->>Collector: QoE Metrics<br/>(startup, rebuffer, quality)
+
+    Collector->>Worker: Process Events<br/>(Background Thread)
+
+    Worker->>Worker: Enrich Data<br/>(device, network, session)
+    Worker->>Worker: Calculate Metrics<br/>(QoE score, performance)
+    Worker->>Queue: Batched Events
+
+    %% Batch Upload Flow
+    Queue->>API: Upload Batch<br/>(100 events / 5 sec)
+
+    Note over API: Validate & Transform
+
+    API->>Stream: Event Stream
+
+    %% Stream Processing
+    Stream->>Stream: Real-time Processing
+    Stream->>TSDB: Time-series Data
+    Stream->>RT: Real-time Events
+    Stream->>BQ: Raw Events
+
+    %% Data Storage & Processing
+    TSDB->>TSDB: Aggregate Metrics<br/>(1m, 5m, 1h, 1d)
+    RT->>RT: Stream Analytics<br/>(Anomaly Detection)
+    BQ->>BQ: Batch Processing<br/>(Daily Aggregation)
+
+    %% Visualization Layer
+    TSDB->>Grafana: Metrics Visualization
+    RT->>Dash: Real-time Dashboard
+    BQ->>Reports: Business Intelligence
+
+    %% Alerting
+    RT-->>Dash: 🚨 Alerts<br/>(High error rate)
+    Grafana-->>Grafana: 📧 Notifications<br/>(SLA breaches)
+
+    %% Feedback Loop
+    Dash-->>Player: Configuration Updates
+    Reports-->>Player: A/B Test Results
+```
+
+### Analytics Event Processing Architecture
+
+```mermaid
+flowchart TB
+    subgraph EventCollection["📥 Event Collection Layer"]
+        PE["🎥 Player Events<br/>User Interactions"]
+        PM["📊 Performance Metrics<br/>Technical Data"]
+        QM["⭐ QoE Metrics<br/>Experience Quality"]
+        CM["🎯 Custom Events<br/>Business Logic"]
+    end
+
+    subgraph ProcessingPipeline["⚙️ Processing Pipeline"]
+        subgraph ClientSide["Client Processing"]
+            VALIDATE["✅ Validation<br/>Schema Check"]
+            ENRICH["🏷️ Enrichment<br/>Context Data"]
+            BATCH["📦 Batching<br/>Optimize Payload"]
+            COMPRESS["🗜️ Compression<br/>Reduce Size"]
+        end
+
+        subgraph ServerSide["Server Processing"]
+            INGEST["🚪 Ingestion API<br/>Rate Limiting"]
+            TRANSFORM["🔄 Transform<br/>Normalization"]
+            ROUTE["🔀 Router<br/>Stream Routing"]
+        end
+    end
+
+    subgraph StreamProcessing["🌊 Stream Processing"]
+        subgraph RealTime["Real-time Stream"]
+            KAFKA["📨 Kafka<br/>Event Bus"]
+            FLINK["⚡ Apache Flink<br/>Stream Processor"]
+            REDIS["💾 Redis<br/>Hot Cache"]
+        end
+
+        subgraph BatchProcessing["Batch Processing"]
+            S3["📦 S3<br/>Raw Storage"]
+            SPARK["✨ Apache Spark<br/>Batch Jobs"]
+            AIRFLOW["🔄 Airflow<br/>Orchestration"]
+        end
+    end
+
+    subgraph DataStorage["💾 Data Storage"]
+        subgraph TimeSeries["Time-series Data"]
+            INFLUX["📈 InfluxDB<br/>Metrics"]
+            PROMETHEUS["📊 Prometheus<br/>Monitoring"]
+        end
+
+        subgraph DataWarehouse["Data Warehouse"]
+            BIGQUERY["🏢 BigQuery<br/>Analytics"]
+            REDSHIFT["🔴 Redshift<br/>Business Data"]
+        end
+
+        subgraph OperationalData["Operational Data"]
+            POSTGRES["🐘 PostgreSQL<br/>Transactional"]
+            ELASTIC["🔍 Elasticsearch<br/>Search & Logs"]
+        end
+    end
+
+    subgraph Visualization["📊 Visualization & Insights"]
+        subgraph Monitoring["Monitoring"]
+            GRAFANA["📉 Grafana<br/>Technical Metrics"]
+            DATADOG["🐕 Datadog<br/>APM & Logs"]
+        end
+
+        subgraph Analytics["Analytics"]
+            TABLEAU["📊 Tableau<br/>Business Analytics"]
+            LOOKER["👁️ Looker<br/>Data Studio"]
+        end
+
+        subgraph Realtime["Real-time"]
+            DASHBOARD["📱 Live Dashboard<br/>Operations"]
+            ALERTS["🚨 Alerting<br/>Incident Response"]
+        end
+    end
+
+    %% Flow connections
+    PE --> VALIDATE
+    PM --> VALIDATE
+    QM --> VALIDATE
+    CM --> VALIDATE
+
+    VALIDATE --> ENRICH
+    ENRICH --> BATCH
+    BATCH --> COMPRESS
+    COMPRESS --> INGEST
+
+    INGEST --> TRANSFORM
+    TRANSFORM --> ROUTE
+
+    ROUTE --> KAFKA
+    ROUTE --> S3
+
+    KAFKA --> FLINK
+    FLINK --> REDIS
+    FLINK --> INFLUX
+    FLINK --> DASHBOARD
+
+    S3 --> SPARK
+    SPARK --> AIRFLOW
+    AIRFLOW --> BIGQUERY
+    AIRFLOW --> REDSHIFT
+
+    INFLUX --> GRAFANA
+    PROMETHEUS --> GRAFANA
+    REDIS --> DASHBOARD
+
+    BIGQUERY --> TABLEAU
+    REDSHIFT --> LOOKER
+
+    ELASTIC --> DATADOG
+    FLINK --> ALERTS
+    GRAFANA --> ALERTS
+
+    %% Styling
+    classDef collection fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px
+    classDef processing fill:#fff3e0,stroke:#ef6c00,stroke-width:2px
+    classDef stream fill:#e3f2fd,stroke:#1565c0,stroke-width:2px
+    classDef storage fill:#f3e5f5,stroke:#6a1b9a,stroke-width:2px
+    classDef viz fill:#fce4ec,stroke:#c2185b,stroke-width:2px
+
+    class PE,PM,QM,CM collection
+    class VALIDATE,ENRICH,BATCH,COMPRESS,INGEST,TRANSFORM,ROUTE processing
+    class KAFKA,FLINK,REDIS,S3,SPARK,AIRFLOW stream
+    class INFLUX,PROMETHEUS,BIGQUERY,REDSHIFT,POSTGRES,ELASTIC storage
+    class GRAFANA,DATADOG,TABLEAU,LOOKER,DASHBOARD,ALERTS viz
 ```
 
 ## Plugin System
@@ -965,48 +1470,147 @@ class PlayerFactory {
 }
 ```
 
-### Cross-Platform Project Structure
+### Cross-Platform Monorepo Architecture
 
-```
-video-player-monorepo/
-├── packages/
-│   ├── core/                    # Shared business logic
-│   │   ├── src/
-│   │   │   ├── player/
-│   │   │   ├── analytics/
-│   │   │   ├── streaming/
-│   │   │   └── utils/
-│   │   └── package.json
-│   │
-│   ├── web/                     # Next.js web app
-│   │   ├── src/
-│   │   ├── public/
-│   │   └── package.json
-│   │
-│   ├── mobile/                  # React Native app
-│   │   ├── src/
-│   │   ├── ios/
-│   │   ├── android/
-│   │   └── package.json
-│   │
-│   └── tv/                      # Smart TV apps
-│       ├── webos/
-│       ├── tizen/
-│       └── roku/
-│
-├── shared/
-│   ├── ui-components/           # Shared UI components
-│   ├── styles/                  # Shared styles
-│   └── assets/                  # Shared assets
-│
-├── tools/
-│   ├── build/                   # Build scripts
-│   ├── test/                    # Test utilities
-│   └── deploy/                  # Deployment scripts
-│
-├── turbo.json                   # Turbo configuration
-├── package.json
-└── lerna.json                   # Lerna configuration
+```mermaid
+flowchart TD
+    subgraph MonorepoRoot["🏗️ Monorepo Structure (Turborepo + Lerna)"]
+        CONFIG["⚙️ Configuration<br/>turbo.json | lerna.json<br/>package.json | tsconfig.base"]
+    end
+
+    subgraph Packages["📦 Core Packages"]
+        subgraph CorePackage["@videojs/core"]
+            PLAYER_CORE["🎥 Player Core<br/>Platform Agnostic"]
+            ANALYTICS_CORE["📊 Analytics Engine<br/>Event System"]
+            STREAM_CORE["📡 Streaming Logic<br/>HLS/DASH/MSE"]
+            STATE_CORE["🔄 State Management<br/>Zustand/Jotai"]
+        end
+
+        subgraph WebPackage["@videojs/web"]
+            NEXT_APP["🌐 Next.js 14 App<br/>SSR/SSG/ISR"]
+            WEB_PLAYER["💻 Web Player<br/>Video.js Implementation"]
+            WEB_UI["🎨 Web Components<br/>React Components"]
+        end
+
+        subgraph MobilePackage["@videojs/mobile"]
+            RN_APP["📱 React Native App<br/>iOS & Android"]
+            NATIVE_PLAYER["📲 Native Player<br/>Platform Bridges"]
+            MOBILE_UI["📱 Mobile UI<br/>Native Components"]
+        end
+
+        subgraph TVPackage["@videojs/tv"]
+            TV_WEBOS["📺 WebOS App<br/>LG Smart TV"]
+            TV_TIZEN["📺 Tizen App<br/>Samsung TV"]
+            TV_ROKU["📺 Roku App<br/>BrightScript"]
+            TV_FIRE["📺 Fire TV<br/>Android TV"]
+        end
+
+        subgraph ElectronPackage["@videojs/desktop"]
+            ELECTRON["🖥️ Electron App<br/>Desktop Player"]
+            DESKTOP_UI["🖥️ Desktop UI<br/>Native Menus"]
+        end
+    end
+
+    subgraph SharedModules["🔗 Shared Modules"]
+        subgraph UILibrary["@videojs/ui"]
+            DESIGN_SYSTEM["🎨 Design System<br/>Tokens & Themes"]
+            UI_PRIMITIVES["🧩 UI Primitives<br/>Base Components"]
+            ICONS["🎭 Icons Library<br/>SVG Components"]
+        end
+
+        subgraph UtilsLibrary["@videojs/utils"]
+            HELPERS["🛠️ Helpers<br/>Common Functions"]
+            VALIDATORS["✅ Validators<br/>Data Validation"]
+            FORMATTERS["📝 Formatters<br/>Data Formatting"]
+        end
+
+        subgraph TypesLibrary["@videojs/types"]
+            TS_TYPES["📘 TypeScript Types<br/>Shared Interfaces"]
+            SCHEMAS["📋 Schemas<br/>Data Models"]
+        end
+    end
+
+    subgraph DevTools["🛠️ Development Tools"]
+        subgraph BuildTools["Build & Bundle"]
+            TURBO["⚡ Turborepo<br/>Build Orchestration"]
+            WEBPACK["📦 Webpack<br/>Bundling"]
+            SWC["🚀 SWC<br/>Fast Compilation"]
+            ROLLUP["🎯 Rollup<br/>Library Build"]
+        end
+
+        subgraph TestTools["Testing"]
+            JEST["🃏 Jest<br/>Unit Tests"]
+            PLAYWRIGHT["🎭 Playwright<br/>E2E Tests"]
+            STORYBOOK["📚 Storybook<br/>Component Tests"]
+        end
+
+        subgraph QualityTools["Code Quality"]
+            ESLINT["📝 ESLint<br/>Linting"]
+            PRETTIER["✨ Prettier<br/>Formatting"]
+            HUSKY["🐕 Husky<br/>Git Hooks"]
+        end
+    end
+
+    subgraph Infrastructure["🏗️ Infrastructure"]
+        subgraph CI_CD["CI/CD Pipeline"]
+            GH_ACTIONS["🔄 GitHub Actions<br/>Automation"]
+            DOCKER["🐳 Docker<br/>Containerization"]
+            K8S["☸️ Kubernetes<br/>Orchestration"]
+        end
+
+        subgraph Deployment["Deployment"]
+            VERCEL["▲ Vercel<br/>Web Deployment"]
+            APP_STORE["📱 App Store<br/>iOS Distribution"]
+            PLAY_STORE["🤖 Play Store<br/>Android Distribution"]
+            TV_STORES["📺 TV Stores<br/>Smart TV Apps"]
+        end
+    end
+
+    %% Dependencies
+    CONFIG --> Packages
+
+    PLAYER_CORE --> WEB_PLAYER
+    PLAYER_CORE --> NATIVE_PLAYER
+    PLAYER_CORE --> TV_WEBOS
+    PLAYER_CORE --> ELECTRON
+
+    ANALYTICS_CORE --> NEXT_APP
+    ANALYTICS_CORE --> RN_APP
+
+    STREAM_CORE --> WEB_PLAYER
+    STREAM_CORE --> NATIVE_PLAYER
+
+    UI_PRIMITIVES --> WEB_UI
+    UI_PRIMITIVES --> MOBILE_UI
+    UI_PRIMITIVES --> DESKTOP_UI
+
+    TS_TYPES --> CorePackage
+    TS_TYPES --> WebPackage
+    TS_TYPES --> MobilePackage
+
+    TURBO --> BuildTools
+    TURBO --> TestTools
+
+    GH_ACTIONS --> CI_CD
+    DOCKER --> K8S
+
+    NEXT_APP --> VERCEL
+    RN_APP --> APP_STORE
+    RN_APP --> PLAY_STORE
+    TV_WEBOS --> TV_STORES
+
+    %% Styling
+    classDef core fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px
+    classDef platform fill:#e3f2fd,stroke:#1565c0,stroke-width:2px
+    classDef shared fill:#fff3e0,stroke:#ef6c00,stroke-width:2px
+    classDef tools fill:#f3e5f5,stroke:#6a1b9a,stroke-width:2px
+    classDef infra fill:#fce4ec,stroke:#c2185b,stroke-width:2px
+
+    class PLAYER_CORE,ANALYTICS_CORE,STREAM_CORE,STATE_CORE core
+    class NEXT_APP,WEB_PLAYER,WEB_UI,RN_APP,NATIVE_PLAYER,MOBILE_UI,TV_WEBOS,TV_TIZEN,TV_ROKU,ELECTRON,DESKTOP_UI platform
+    class DESIGN_SYSTEM,UI_PRIMITIVES,ICONS,HELPERS,VALIDATORS,FORMATTERS,TS_TYPES,SCHEMAS shared
+    class TURBO,WEBPACK,SWC,ROLLUP,JEST,PLAYWRIGHT,STORYBOOK,ESLINT,PRETTIER,HUSKY tools
+    class GH_ACTIONS,DOCKER,K8S,VERCEL,APP_STORE,PLAY_STORE,TV_STORES infra
 ```
 
 ## API Design

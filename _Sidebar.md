@@ -3,28 +3,32 @@
 ## 📚 Documentation
 - [Home](Home)
 - [Project Requirements](Project-Requirements)
+- [Product Vision](Product-Vision)
 
 ## 🚀 Development
 - [Tech Stack](development/Tech-Stack)
-- [Setup Guide](development/Setup-Guide)
-- [Commands](development/Commands)
-- [Testing Strategy](development/Testing-Strategy)
-- [Performance Guidelines](development/Performance-Guidelines)
+- Setup Guide (Coming Soon)
+- Commands (Coming Soon)
+- Testing Strategy (Coming Soon)
+- Performance Guidelines (Coming Soon)
 
 ## 🏗️ Architecture
-- [Architecture Overview](architecture/Architecture-Overview)
-- [VideoJS Integration](architecture/VideoJS-Integration)
-- [Performance Optimization](architecture/Performance-Optimization)
+- [Player Architecture](architecture/Player-Architecture)
+- VideoJS Integration (Coming Soon)
+- Performance Optimization (Coming Soon)
+
+## 🎨 Design
+- [Design System](design/Design-System)
 
 ## 🎯 Features
-- [Core Features](features/Core-Features)
-- [Streaming Capabilities](features/Streaming-Capabilities)
-- [Analytics & Metrics](features/Analytics-Metrics)
-- [DRM Implementation](features/DRM-Implementation)
-- [Ad Integration](features/Ad-Integration)
-- [Cross-Platform](features/Cross-Platform)
+- Core Features (Coming Soon)
+- Streaming Capabilities (Coming Soon)
+- Analytics & Metrics (Coming Soon)
+- DRM Implementation (Coming Soon)
+- Ad Integration (Coming Soon)
+- Cross-Platform (Coming Soon)
 
 ## 📊 Deployment
-- [Build & Deploy](deployment/Build-Deploy)
-- [CDN Configuration](deployment/CDN-Configuration)
-- [Monitoring Setup](deployment/Monitoring-Setup)
+- Build & Deploy (Coming Soon)
+- CDN Configuration (Coming Soon)
+- Monitoring Setup (Coming Soon)

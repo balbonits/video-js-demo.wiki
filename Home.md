@@ -7,31 +7,33 @@ A high-performance video player demonstration project showcasing enterprise-grad
 
 ### 📋 Project Documentation
 - [Project Requirements](./Project-Requirements.md)
+- [Product Vision](./Product-Vision.md)
 - [Tech Stack](./development/Tech-Stack.md)
-- [Architecture Overview](./architecture/Architecture-Overview.md)
+- [Player Architecture](./architecture/Player-Architecture.md)
+- [Design System](./design/Design-System.md)
 
 ### 🚀 Development
-- [Setup Guide](./development/Setup-Guide.md)
-- [Development Commands](./development/Commands.md)
-- [Testing Strategy](./development/Testing-Strategy.md)
-- [Performance Guidelines](./development/Performance-Guidelines.md)
+- Setup Guide (Coming Soon)
+- Development Commands (Coming Soon)
+- Testing Strategy (Coming Soon)
+- Performance Guidelines (Coming Soon)
 
 ### 🎯 Features
-- [Core Features](./features/Core-Features.md)
-- [Streaming Capabilities](./features/Streaming-Capabilities.md)
-- [Analytics & Metrics](./features/Analytics-Metrics.md)
-- [Cross-Platform Support](./features/Cross-Platform.md)
+- Core Features (Coming Soon)
+- Streaming Capabilities (Coming Soon)
+- Analytics & Metrics (Coming Soon)
+- Cross-Platform Support (Coming Soon)
 
 ### 🔧 Implementation
-- [Video.js Integration](./architecture/VideoJS-Integration.md)
-- [Performance Optimization](./architecture/Performance-Optimization.md)
-- [DRM Implementation](./features/DRM-Implementation.md)
-- [Ad Integration](./features/Ad-Integration.md)
+- Video.js Integration (Coming Soon)
+- Performance Optimization (Coming Soon)
+- DRM Implementation (Coming Soon)
+- Ad Integration (Coming Soon)
 
 ### 📊 Deployment
-- [Build & Deploy](./deployment/Build-Deploy.md)
-- [CDN Configuration](./deployment/CDN-Configuration.md)
-- [Monitoring Setup](./deployment/Monitoring-Setup.md)
+- Build & Deploy (Coming Soon)
+- CDN Configuration (Coming Soon)
+- Monitoring Setup (Coming Soon)
 
 ## Project Goals
 

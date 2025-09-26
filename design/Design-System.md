@@ -4,6 +4,57 @@
 
 This design system serves as the single source of truth for the video player UI/UX, ensuring consistency, accessibility, and scalability across all player implementations. Built with Video.js, Tailwind CSS, and documented in Storybook.
 
+## Player Layout Structure
+
+```mermaid
+graph TB
+    subgraph "Video Player Container"
+        VideoElement["🎥 Video Element<br/>• Native HTML5 video<br/>• Source management<br/>• Playback engine"]
+
+        subgraph "Overlay Layer"
+            BigPlayButton["▶️ Big Play Button<br/>• Center positioned<br/>• Auto-hide on play<br/>• Touch/Click target"]
+            LoadingSpinner["⏳ Loading Spinner<br/>• Buffering indicator<br/>• Network status<br/>• Progress feedback"]
+            ErrorDisplay["⚠️ Error Display<br/>• Error messages<br/>• Retry actions<br/>• Fallback options"]
+        end
+
+        subgraph "Control Bar"
+            direction LR
+            PlayPause["⏯️ Play/Pause"]
+            Volume["🔊 Volume"]
+            TimeDisplay["⏱️ Time"]
+            ProgressBar["━━━ Progress"]
+            Settings["⚙️ Settings"]
+            PiP["📱 PiP"]
+            Fullscreen["⛶ Fullscreen"]
+        end
+
+        subgraph "Context Menus"
+            QualityMenu["📊 Quality<br/>• Resolution list<br/>• Auto quality<br/>• Bitrate info"]
+            SpeedMenu["⏩ Speed<br/>• Playback rates<br/>• Custom speed<br/>• Reset option"]
+            CaptionsMenu["💬 Captions<br/>• Language list<br/>• Style settings<br/>• Position control"]
+        end
+
+        subgraph "Top Bar"
+            Logo["🏷️ Brand Logo"]
+            Title["📝 Video Title"]
+            LiveBadge["🔴 LIVE"]
+        end
+    end
+
+    VideoElement -.-> BigPlayButton
+    VideoElement -.-> LoadingSpinner
+    VideoElement -.-> ErrorDisplay
+    Settings --> QualityMenu
+    Settings --> SpeedMenu
+    Settings --> CaptionsMenu
+
+    style VideoElement fill:#3b82f6,color:#fff
+    style BigPlayButton fill:#22c55e,color:#fff
+    style LoadingSpinner fill:#eab308
+    style ErrorDisplay fill:#ef4444,color:#fff
+    style LiveBadge fill:#ef4444,color:#fff
+```
+
 ## Design Principles
 
 ### 1. **Performance First**
@@ -177,6 +228,90 @@ This design system serves as the single source of truth for the video player UI/
 | **Tablet** (768-1024px) | Bottom fixed, medium buttons | Modal dialogs | 40x40px minimum | 14px base |
 | **Desktop** (1024px+) | Bottom hover, small buttons | Dropdown menus | 32x32px minimum | 12px base |
 | **TV** (1920px+) | Bottom persistent, XL buttons | Grid navigation | 56x56px minimum | 16px base |
+
+### Responsive Breakpoints Visualization
+
+```mermaid
+graph LR
+    subgraph "Device Breakpoints"
+        XS["📱 320px<br/>Small Phone"]
+        SM["📱 640px<br/>Large Phone"]
+        MD["📱 768px<br/>Tablet"]
+        LG["💻 1024px<br/>Desktop"]
+        XL["🖥️ 1280px<br/>Large Desktop"]
+        XXL["🖥️ 1536px<br/>Wide Screen"]
+        TV["📺 1920px<br/>TV Display"]
+    end
+
+    XS --> SM
+    SM --> MD
+    MD --> LG
+    LG --> XL
+    XL --> XXL
+    XXL --> TV
+
+    subgraph "Layout Changes"
+        XS -.->|"Stacked<br/>Controls"| MobileLayout["Mobile Layout<br/>• Full width buttons<br/>• Bottom sheet menus<br/>• Large touch targets"]
+        MD -.->|"Hybrid<br/>Layout"| TabletLayout["Tablet Layout<br/>• Modal dialogs<br/>• Medium controls<br/>• Mixed navigation"]
+        LG -.->|"Desktop<br/>UI"| DesktopLayout["Desktop Layout<br/>• Dropdown menus<br/>• Hover states<br/>• Compact controls"]
+        TV -.->|"10-foot<br/>UI"| TVLayout["TV Layout<br/>• Grid navigation<br/>• XL buttons<br/>• Voice control"]
+    end
+
+    style XS fill:#ef4444
+    style SM fill:#f97316
+    style MD fill:#eab308
+    style LG fill:#22c55e
+    style XL fill:#3b82f6
+    style XXL fill:#8b5cf6
+    style TV fill:#ec4899
+```
+
+### Responsive Design Flow
+
+```mermaid
+flowchart TB
+    subgraph "Mobile Layout 320-768px"
+        MobileVideo["📱 Video Area<br/>16:9 aspect ratio"]
+        MobileOverlay["Overlay Controls<br/>• Big play button<br/>• Tap zones<br/>• Gesture areas"]
+        MobileControlBar["Fixed Bottom Bar<br/>• Large touch targets<br/>• Essential controls<br/>• Overflow menu"]
+        MobileMenus["Full Screen Menus<br/>• Bottom sheets<br/>• Swipe navigation<br/>• Back button"]
+    end
+
+    subgraph "Tablet Layout 768-1024px"
+        TabletVideo["📱 Video Area<br/>Flexible aspect ratio"]
+        TabletOverlay["Smart Overlays<br/>• Context buttons<br/>• Info cards<br/>• Tooltips"]
+        TabletControlBar["Adaptive Control Bar<br/>• Medium buttons<br/>• More controls<br/>• Dropdown menus"]
+        TabletMenus["Modal Dialogs<br/>• Centered modals<br/>• Keyboard nav<br/>• Escape to close"]
+    end
+
+    subgraph "Desktop Layout 1024px+"
+        DesktopVideo["💻 Video Area<br/>Theater/Normal modes"]
+        DesktopOverlay["Minimal Overlays<br/>• Hover effects<br/>• Small indicators<br/>• Keyboard hints"]
+        DesktopControlBar["Auto-hide Control Bar<br/>• Compact controls<br/>• All features<br/>• Hover states"]
+        DesktopMenus["Dropdown Menus<br/>• Hover dropdowns<br/>• Multi-level<br/>• Arrow navigation"]
+    end
+
+    subgraph "TV Layout 1920px+"
+        TVVideo["📺 Full Screen Video<br/>4K/8K support"]
+        TVOverlay["10-foot UI<br/>• Large text<br/>• High contrast<br/>• Simple graphics"]
+        TVControlBar["D-pad Navigation<br/>• Focus indicators<br/>• Grid layout<br/>• Voice control"]
+        TVMenus["Grid Menus<br/>• Card layout<br/>• Remote control<br/>• Voice commands"]
+    end
+
+    %% Responsive transitions
+    MobileVideo -.->|"Rotate"| TabletVideo
+    TabletVideo -.->|"Resize"| DesktopVideo
+    DesktopVideo -.->|"Cast"| TVVideo
+
+    MobileControlBar -.->|"Expand"| TabletControlBar
+    TabletControlBar -.->|"Compact"| DesktopControlBar
+    DesktopControlBar -.->|"Enhance"| TVControlBar
+
+    style MobileVideo fill:#ef4444,color:#fff
+    style TabletVideo fill:#eab308
+    style DesktopVideo fill:#22c55e,color:#fff
+    style TVVideo fill:#3b82f6,color:#fff
+```
 
 ---
 
@@ -432,6 +567,63 @@ interface DVRControls {
 
 ## Theme System
 
+### Theme System Architecture
+
+```mermaid
+graph TB
+    subgraph "Theme Cascade"
+        GlobalTheme["🌍 Global Theme<br/>• Base tokens<br/>• Default values<br/>• System preferences"]
+
+        subgraph "Theme Layers"
+            BaseLayer["🎨 Base Layer<br/>• Color primitives<br/>• Typography scale<br/>• Spacing units"]
+            SemanticLayer["🏷️ Semantic Layer<br/>• Component colors<br/>• State colors<br/>• Intent colors"]
+            ComponentLayer["🧩 Component Layer<br/>• Control styles<br/>• Layout rules<br/>• Animations"]
+            BrandLayer["🏢 Brand Layer<br/>• Custom colors<br/>• Logo placement<br/>• Overrides"]
+        end
+
+        subgraph "Theme Modes"
+            LightMode["☀️ Light Mode<br/>• Light backgrounds<br/>• Dark text<br/>• High contrast"]
+            DarkMode["🌙 Dark Mode<br/>• Dark backgrounds<br/>• Light text<br/>• Reduced glare"]
+            AutoMode["🔄 Auto Mode<br/>• System detection<br/>• Time-based<br/>• User preference"]
+            CustomMode["🎨 Custom Mode<br/>• Brand colors<br/>• Unique styles<br/>• Full control"]
+        end
+
+        subgraph "CSS Variables"
+            RootVars[":root<br/>• --vjs-color-*<br/>• --vjs-space-*<br/>• --vjs-font-*"]
+            ThemeVars[".vjs-theme-*<br/>• Override root<br/>• Scoped styles<br/>• Cascading"]
+            ComponentVars[".vjs-component<br/>• Local overrides<br/>• Inline styles<br/>• Dynamic values"]
+        end
+    end
+
+    GlobalTheme --> BaseLayer
+    BaseLayer --> SemanticLayer
+    SemanticLayer --> ComponentLayer
+    ComponentLayer --> BrandLayer
+
+    GlobalTheme --> LightMode
+    GlobalTheme --> DarkMode
+    GlobalTheme --> AutoMode
+    AutoMode -.->|"Detects"| LightMode
+    AutoMode -.->|"Detects"| DarkMode
+    LightMode --> CustomMode
+    DarkMode --> CustomMode
+
+    BaseLayer --> RootVars
+    SemanticLayer --> ThemeVars
+    ComponentLayer --> ComponentVars
+    BrandLayer --> ComponentVars
+
+    style GlobalTheme fill:#3b82f6,color:#fff
+    style BaseLayer fill:#fef3c7
+    style SemanticLayer fill:#dbeafe
+    style ComponentLayer fill:#dcfce7
+    style BrandLayer fill:#fce7f3
+    style LightMode fill:#fbbf24
+    style DarkMode fill:#6366f1,color:#fff
+    style AutoMode fill:#10b981,color:#fff
+    style CustomMode fill:#ec4899,color:#fff
+```
+
 ### Theme Structure
 
 ```typescript
@@ -497,6 +689,55 @@ interface BrandTheme extends Theme {
 ---
 
 ## Interaction Patterns
+
+### User Interaction Flow
+
+```mermaid
+stateDiagram-v2
+    [*] --> Idle: Page Load
+
+    Idle --> Hover: Mouse Enter
+    Hover --> ControlsVisible: Show Controls
+    ControlsVisible --> ControlsHidden: Timeout (3s)
+    ControlsHidden --> ControlsVisible: Mouse Move
+
+    Idle --> Playing: Click/Tap/Space
+    Playing --> Paused: Click/Tap/Space
+    Paused --> Playing: Click/Tap/Space
+
+    Playing --> Seeking: Drag Progress Bar
+    Seeking --> Playing: Release
+
+    Playing --> Buffering: Network Stall
+    Buffering --> Playing: Buffer Ready
+
+    Playing --> QualityMenu: Settings Click
+    QualityMenu --> QualityChange: Select Quality
+    QualityChange --> Buffering: Load New Stream
+
+    Playing --> Fullscreen: F Key / Button
+    Fullscreen --> Playing: Esc Key
+
+    Playing --> Error: Playback Error
+    Error --> Idle: Retry
+    Error --> [*]: Close
+
+    Playing --> Ended: Video Complete
+    Ended --> Idle: Replay
+    Ended --> NextVideo: Autoplay Next
+
+    state ControlsVisible {
+        [*] --> ShowingControls
+        ShowingControls --> InteractingWithControls: Click Control
+        InteractingWithControls --> ShowingControls: Action Complete
+    }
+
+    state QualityMenu {
+        [*] --> ListQualities
+        ListQualities --> AutoQuality: Select Auto
+        ListQualities --> ManualQuality: Select Resolution
+    }
+```
 
 ### Touch Gestures
 
@@ -644,6 +885,78 @@ interface FocusConfig {
 ---
 
 ## Component Architecture
+
+### Component Composition
+
+```mermaid
+graph TD
+    subgraph "Atomic Design Pattern"
+        subgraph "Atoms"
+            Icon["🔷 Icon<br/>• SVG icons<br/>• Size variants<br/>• Color states"]
+            Button["🔲 Button<br/>• Click handler<br/>• States<br/>• Accessibility"]
+            Label["📝 Label<br/>• Text display<br/>• Typography<br/>• Truncation"]
+            Spinner["⏳ Spinner<br/>• Loading state<br/>• Size variants<br/>• Animation"]
+        end
+
+        subgraph "Molecules"
+            PlayButton["▶️ Play Button<br/>• Icon + Button<br/>• State toggle<br/>• Tooltip"]
+            VolumeSlider["🔊 Volume Slider<br/>• Icon + Slider<br/>• Mute toggle<br/>• Value display"]
+            TimeDisplay["⏱️ Time Display<br/>• Current/Duration<br/>• Format options<br/>• Live indicator"]
+            MenuItem["📋 Menu Item<br/>• Icon + Label<br/>• Selection state<br/>• Keyboard nav"]
+        end
+
+        subgraph "Organisms"
+            ControlBar["🎛️ Control Bar<br/>• Multiple controls<br/>• Responsive layout<br/>• Show/Hide logic"]
+            SettingsMenu["⚙️ Settings Menu<br/>• Menu items list<br/>• Nested menus<br/>• Animations"]
+            ProgressBar["━━━ Progress Bar<br/>• Seek slider<br/>• Buffer display<br/>• Thumbnails"]
+            ErrorScreen["⚠️ Error Screen<br/>• Error message<br/>• Action buttons<br/>• Retry logic"]
+        end
+
+        subgraph "Templates"
+            VideoPlayer["🎬 Video Player<br/>• Complete player<br/>• All organisms<br/>• State management"]
+            LivePlayer["🔴 Live Player<br/>• Live controls<br/>• DVR support<br/>• Live edge"]
+            PlaylistPlayer["📑 Playlist Player<br/>• Playlist UI<br/>• Navigation<br/>• Auto-advance"]
+        end
+    end
+
+    %% Composition relationships
+    Icon --> PlayButton
+    Button --> PlayButton
+    Icon --> VolumeSlider
+    Button --> VolumeSlider
+    Label --> TimeDisplay
+    Icon --> MenuItem
+    Label --> MenuItem
+
+    PlayButton --> ControlBar
+    VolumeSlider --> ControlBar
+    TimeDisplay --> ControlBar
+    MenuItem --> SettingsMenu
+
+    ControlBar --> VideoPlayer
+    SettingsMenu --> VideoPlayer
+    ProgressBar --> VideoPlayer
+    ErrorScreen --> VideoPlayer
+
+    VideoPlayer --> LivePlayer
+    VideoPlayer --> PlaylistPlayer
+
+    style Icon fill:#fef3c7
+    style Button fill:#fef3c7
+    style Label fill:#fef3c7
+    style Spinner fill:#fef3c7
+    style PlayButton fill:#dbeafe
+    style VolumeSlider fill:#dbeafe
+    style TimeDisplay fill:#dbeafe
+    style MenuItem fill:#dbeafe
+    style ControlBar fill:#dcfce7
+    style SettingsMenu fill:#dcfce7
+    style ProgressBar fill:#dcfce7
+    style ErrorScreen fill:#dcfce7
+    style VideoPlayer fill:#fce7f3
+    style LivePlayer fill:#fce7f3
+    style PlaylistPlayer fill:#fce7f3
+```
 
 ### Component Structure
 
