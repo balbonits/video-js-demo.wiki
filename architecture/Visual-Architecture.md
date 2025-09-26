@@ -114,22 +114,22 @@ Sequence showing how a developer would use the modules:
 sequenceDiagram
     participant Dev as Developer
     participant NPM as npm
-    participant Core as @video-player/core
-    participant HLS as @video-player/hls
-    participant Analytics as @video-player/analytics
+    participant Core as Core Engine
+    participant HLS as HLS Protocol
+    participant Analytics as Analytics Plugin
 
     Dev->>NPM: npm install @video-player/core
     Dev->>NPM: npm install @video-player/hls
     Dev->>NPM: npm install @video-player/analytics
 
-    Dev->>Core: import { VideoPlayer }
-    Dev->>HLS: import { HLSProtocol }
-    Dev->>Analytics: import { AnalyticsPlugin }
+    Dev->>Core: import VideoPlayer
+    Dev->>HLS: import HLSProtocol
+    Dev->>Analytics: import AnalyticsPlugin
 
     Core->>HLS: Register protocol
     Core->>Analytics: Register plugin
 
-    Dev->>Core: player.load("video.m3u8")
+    Dev->>Core: player.load video source
     Core->>HLS: Handle HLS stream
     Core->>Analytics: Track play event
 ```

@@ -37,7 +37,7 @@ graph TD
     A --> H[Adapter Layer]
     A --> I[Playground Layer]
 
-    B --> B1[core - Event System & Plugin Registry]
+    B --> B1[core - Event System and Plugin Registry]
 
     C --> C1[web - Browser Implementation]
     C --> C2[chromecast - Cast Receiver]
@@ -51,21 +51,21 @@ graph TD
     D --> D3[webrtc - Ultra-low Latency]
     D --> D4[rtmp - Legacy RTMP]
     D --> D5[srt - Professional SRT]
-    D --> D6[progressive - MP4/WebM]
+    D --> D6[progressive - MP4 and WebM]
 
-    E --> E1[h264 - H.264/AVC Decoder]
-    E --> E2[h265 - H.265/HEVC Decoder]
+    E --> E1[h264 - H264 AVC Decoder]
+    E --> E2[h265 - H265 HEVC Decoder]
     E --> E3[av1 - AV1 Next-gen]
     E --> E4[vp9 - VP9 Decoder]
     E --> E5[aac - AAC Audio]
     E --> E6[opus - Opus Audio]
 
-    F --> F1[analytics - Metrics & Tracking]
-    F --> F2[controls - UI Controls & Themes]
+    F --> F1[analytics - Metrics and Tracking]
+    F --> F2[controls - UI Controls and Themes]
     F --> F3[drm - Content Protection]
-    F --> F4[captions - Subtitles & A11y]
-    F --> F5[cast - Chromecast/AirPlay]
-    F --> F6[ads - VAST/VPAID]
+    F --> F4[captions - Subtitles and A11y]
+    F --> F5[cast - Chromecast and AirPlay]
+    F --> F6[ads - VAST and VPAID]
     F --> F7[thumbnails - Preview Images]
     F --> F8[live-chat - Real-time Messaging]
 
@@ -129,7 +129,7 @@ graph TB
     end
 
     subgraph "Codec Layer"
-        H264[H.264 Codec]
+        H264[H264 Codec]
         AV1[AV1 Codec]
         VP9[VP9 Codec]
         AAC[AAC Audio]
@@ -236,7 +236,7 @@ graph LR
     end
 
     subgraph "Codecs are Pluggable"
-        H264[H.264 Codec]
+        H264[H264 Codec]
         AV1[AV1 Codec]
         VP9[VP9 Codec]
     end
@@ -417,7 +417,7 @@ sequenceDiagram
     participant Core as Core Engine
     participant Registry as Plugin Registry
     participant Protocol as HLS Protocol
-    participant Codec as H.264 Codec
+    participant Codec as H264 Codec
     participant Feature as Analytics
 
     App->>Player: Initialize player with config
@@ -428,7 +428,7 @@ sequenceDiagram
     Registry->>Protocol: Load and initialize
     Protocol-->>Registry: Ready
 
-    Player->>Registry: Register H.264 codec
+    Player->>Registry: Register H264 codec
     Registry->>Codec: Load and initialize
     Codec-->>Registry: Ready
 
@@ -437,7 +437,7 @@ sequenceDiagram
     Feature-->>Registry: Ready
 
     App->>Player: Load video source
-    Player->>Core: Emit 'loadstart' event
+    Player->>Core: Emit loadstart event
     Core->>Protocol: Handle media source
     Protocol->>Codec: Request decoder
     Codec-->>Protocol: Decoder ready
@@ -448,7 +448,7 @@ sequenceDiagram
 
     Player-->>App: Ready to play
 
-    Note over App, Feature: All modules communicate through<br/>the event system and registry
+    Note over App, Feature: All modules communicate through the event system and registry
 ```
 
 ### Isolated Module Testing
