@@ -501,9 +501,177 @@ describe('QoS Metrics Collection', () => {
 
 ---
 
-## 5. Error Handling and Recovery Tests
+## 5. Live Chat Plugin Tests
 
-### 5.1 Network Error Tests
+### 5.1 Real-time Messaging Tests
+```gherkin
+Feature: Live Chat Messaging
+  As a user watching a live stream
+  I want to send and receive messages in real-time
+  So that I can interact with other viewers and the broadcaster
+
+  Background:
+    Given the live chat plugin is initialized
+    And I am connected to a live stream with ID "stream-123"
+    And I have viewer permissions
+
+  Scenario: Successful Message Sending
+    When I type a message "Hello everyone!" in the chat input
+    And I press the send button
+    Then the message should appear in the chat window within 1 second
+    And the message should contain my username
+    And the message should have a timestamp
+    And other connected users should see my message
+
+  Scenario: Real-time Message Reception
+    Given another user sends a message "Great stream!"
+    When the message is broadcast to all connected clients
+    Then I should see the message appear in my chat window
+    And the message should display the sender's username
+    And the message should be ordered chronologically
+
+  Scenario: High-Volume Chat Performance
+    Given 1000+ concurrent users are chatting
+    When messages are sent at 50+ per second
+    Then all messages should be delivered within 2 seconds
+    And the chat UI should remain responsive
+    And older messages should be automatically pruned to maintain performance
+```
+
+### 5.2 Chat Moderation Tests
+```gherkin
+Feature: Chat Moderation
+  As a moderator or broadcaster
+  I want to moderate chat messages effectively
+  So that I can maintain a positive viewing environment
+
+  Background:
+    Given I have moderator privileges
+    And the live chat is active with multiple users
+
+  Scenario: Message Deletion
+    When I select a inappropriate message
+    And I click the delete button
+    Then the message should be removed from all users' chat windows
+    And a "message deleted" indicator should appear
+    And the action should be logged for audit purposes
+
+  Scenario: User Timeout/Ban
+    When I select a user who violated chat rules
+    And I choose to ban the user for 10 minutes
+    Then the user should be unable to send messages
+    And their existing messages should remain visible (unless deleted)
+    And the user should see a "You are banned" notification
+    And the ban should automatically expire after 10 minutes
+
+  Scenario: Slow Mode Activation
+    When I enable slow mode with 30-second intervals
+    Then users should only be able to send one message every 30 seconds
+    And a countdown timer should show users when they can send again
+    And moderators should be exempt from slow mode restrictions
+
+  Scenario: Word Filter Application
+    Given I have configured word filters for inappropriate content
+    When a user attempts to send a message containing filtered words
+    Then the message should be blocked before sending
+    And the user should see a warning about inappropriate content
+    But the message should not appear in any chat window
+```
+
+### 5.3 Chat Replay and VOD Integration Tests
+```gherkin
+Feature: Chat Replay for VOD
+  As a viewer watching recorded content
+  I want to see chat messages that were sent during the original live stream
+  So that I can experience the community interaction
+
+  Background:
+    Given I am watching a VOD of a previously live stream
+    And chat replay is enabled
+
+  Scenario: Timeline-Synchronized Chat Replay
+    When I seek to timestamp 15:30 in the video
+    Then the chat should display messages that were sent at 15:30 during the live stream
+    And messages should appear and disappear based on video playback time
+    And chat scroll position should sync with video timeline
+
+  Scenario: Chat Replay Performance
+    Given the original stream had 10,000+ chat messages
+    When I scrub through different parts of the video
+    Then chat messages should load and display within 500ms
+    And memory usage should remain stable during long playback sessions
+    And chat performance should not impact video playback
+```
+
+### 5.4 Accessibility and Multi-language Tests
+```gherkin
+Feature: Chat Accessibility
+  As a user with accessibility needs
+  I want the chat to be fully accessible
+  So that I can participate equally in the community
+
+  Background:
+    Given the live chat plugin is active
+
+  Scenario: Screen Reader Support
+    When I navigate the chat using a screen reader
+    Then new messages should be announced automatically
+    And I should be able to navigate through message history
+    And all interactive elements should have proper ARIA labels
+    And keyboard shortcuts should work for all chat functions
+
+  Scenario: High Contrast and Font Size Support
+    When I enable high contrast mode
+    Then chat text should meet WCAG AAA contrast standards
+    And when I increase font size to 150%
+    Then all chat text should scale proportionally
+    And the chat layout should remain usable
+
+  Scenario: Multi-language Translation
+    Given the chat has translation features enabled
+    When I receive a message in Spanish: "¡Hola a todos!"
+    And I click the translate button
+    Then I should see the English translation: "Hello everyone!"
+    And the original message should remain visible
+    And translation should complete within 3 seconds
+```
+
+### 5.5 Chat Analytics and Engagement Tests
+```gherkin
+Feature: Chat Analytics
+  As a broadcaster or content creator
+  I want to track chat engagement metrics
+  So that I can understand audience interaction patterns
+
+  Background:
+    Given analytics tracking is enabled for the chat
+    And I have appropriate permissions to view metrics
+
+  Scenario: Real-time Engagement Metrics
+    When viewers are actively chatting during a live stream
+    Then I should see real-time metrics including:
+      | Metric | Expected Behavior |
+      | Active users | Updates every 30 seconds |
+      | Messages per minute | Rolling 5-minute average |
+      | Peak concurrent users | Tracks session maximum |
+      | Engagement rate | Messages per active user |
+    And metrics should be exportable for further analysis
+
+  Scenario: Chat Performance Monitoring
+    When chat experiences high load (1000+ concurrent users)
+    Then system should track and report:
+      | Performance Metric | Threshold |
+      | Message delivery latency | < 1 second |
+      | Memory usage per user | < 2MB |
+      | CPU usage | < 70% |
+      | WebSocket connection stability | > 99% uptime |
+```
+
+---
+
+## 6. Error Handling and Recovery Tests
+
+### 6.1 Network Error Tests
 ```gherkin
 Feature: Network Error Handling
   As a user
@@ -536,7 +704,7 @@ Feature: Network Error Handling
     And maintain smooth playback
 ```
 
-### 5.2 Media Error Tests
+### 6.2 Media Error Tests
 ```gherkin
 Feature: Media Error Handling
   As a user
@@ -568,7 +736,7 @@ Feature: Media Error Handling
     And fall back to lower quality if available
 ```
 
-### 5.3 Recovery Strategy Tests
+### 6.3 Recovery Strategy Tests
 ```javascript
 describe('Error Recovery Strategies', () => {
   describe('Automatic Recovery', () => {
@@ -607,9 +775,9 @@ describe('Error Recovery Strategies', () => {
 
 ---
 
-## 6. Cross-Platform Compatibility Tests
+## 7. Cross-Platform Compatibility Tests
 
-### 6.1 Browser Compatibility
+### 7.1 Browser Compatibility
 ```javascript
 describe('Browser Compatibility Tests', () => {
   const browsers = [
@@ -650,7 +818,7 @@ describe('Browser Compatibility Tests', () => {
 });
 ```
 
-### 6.2 Device-Specific Tests
+### 7.2 Device-Specific Tests
 ```javascript
 describe('Device-Specific Compatibility', () => {
   describe('Mobile Devices', () => {
@@ -695,7 +863,7 @@ describe('Device-Specific Compatibility', () => {
 });
 ```
 
-### 6.3 WebView Tests
+### 7.3 WebView Tests
 ```javascript
 describe('WebView Compatibility', () => {
   describe('iOS WKWebView', () => {
@@ -726,9 +894,9 @@ describe('WebView Compatibility', () => {
 
 ---
 
-## 7. Accessibility Tests
+## 8. Accessibility Tests
 
-### 7.1 Screen Reader Support
+### 8.1 Screen Reader Support
 ```gherkin
 Feature: Screen Reader Accessibility
   As a visually impaired user
@@ -751,7 +919,7 @@ Feature: Screen Reader Accessibility
     And announces playback state changes
 ```
 
-### 7.2 Captions and Subtitles
+### 8.2 Captions and Subtitles
 ```gherkin
 Feature: Caption Support
   As a user who needs captions
@@ -776,9 +944,9 @@ Feature: Caption Support
 
 ---
 
-## 8. Security Tests
+## 9. Security Tests
 
-### 8.1 Content Security
+### 9.1 Content Security
 ```javascript
 describe('Security Tests', () => {
   test('Should sanitize user inputs', async () => {
@@ -803,9 +971,9 @@ describe('Security Tests', () => {
 
 ---
 
-## 9. Integration Tests
+## 10. Integration Tests
 
-### 9.1 Framework Integration
+### 10.1 Framework Integration
 ```javascript
 describe('Framework Integration Tests', () => {
   describe('React Integration', () => {
@@ -836,9 +1004,9 @@ describe('Framework Integration Tests', () => {
 
 ---
 
-## 10. End-to-End Workflow Tests
+## 11. End-to-End Workflow Tests
 
-### 10.1 Complete User Journey
+### 11.1 Complete User Journey
 ```gherkin
 Feature: Complete Viewing Experience
   As a user

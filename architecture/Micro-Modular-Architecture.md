@@ -24,7 +24,7 @@ This document defines an **extreme micro-modular architecture** for the video pl
 
 ### Complete Package Structure
 
-The architecture consists of 85+ micro-modules organized into distinct layers:
+The architecture consists of 86+ micro-modules organized into distinct layers:
 
 ```mermaid
 graph TD
@@ -67,6 +67,7 @@ graph TD
     F --> F5[cast - Chromecast/AirPlay]
     F --> F6[ads - VAST/VPAID]
     F --> F7[thumbnails - Preview Images]
+    F --> F8[live-chat - Real-time Messaging]
 
     G --> G1[keyboard - Keyboard Controls]
     G --> G2[gamepad - Controller Support]
@@ -94,7 +95,7 @@ graph TD
     class C,C1,C2,C3,C4,C5,C6 playerLayer
     class D,D1,D2,D3,D4,D5,D6 protocolLayer
     class E,E1,E2,E3,E4,E5,E6 codecLayer
-    class F,F1,F2,F3,F4,F5,F6,F7 featureLayer
+    class F,F1,F2,F3,F4,F5,F6,F7,F8 featureLayer
     class G,G1,G2,G3,G4 inputLayer
     class H,H1,H2,H3 adapterLayer
     class I,I1,I2,I3 playgroundLayer
@@ -139,6 +140,7 @@ graph TB
         ANALYTICS[Analytics]
         CONTROLS[UI Controls]
         CAPTIONS[Captions]
+        LIVECHAT[Live Chat]
     end
 
     subgraph "Input Layer"
@@ -178,6 +180,7 @@ graph TB
     REGISTRY --> ANALYTICS
     REGISTRY --> CONTROLS
     REGISTRY --> CAPTIONS
+    REGISTRY --> LIVECHAT
 
     REGISTRY --> KEYBOARD
     REGISTRY --> TOUCH
@@ -201,7 +204,7 @@ graph TB
     class CORE,EVENTS,REGISTRY coreLayer
     class HLS,DASH,WEBRTC,PROG protocolLayer
     class H264,AV1,VP9,AAC codecLayer
-    class DRM,ANALYTICS,CONTROLS,CAPTIONS featureLayer
+    class DRM,ANALYTICS,CONTROLS,CAPTIONS,LIVECHAT featureLayer
     class KEYBOARD,TOUCH,GAMEPAD inputLayer
     class VIDEOJS,SHAKA,NATIVE adapterLayer
 ```
@@ -242,6 +245,7 @@ graph LR
         DRM[DRM Plugin]
         ANALYTICS[Analytics Plugin]
         CONTROLS[Controls Plugin]
+        LIVECHAT[Live Chat Plugin]
     end
 
     subgraph "Inputs Extend Core"
@@ -268,6 +272,7 @@ graph LR
     CORE -.-> DRM
     CORE -.-> ANALYTICS
     CORE -.-> CONTROLS
+    CORE -.-> LIVECHAT
 
     CORE -.-> KEYBOARD
     CORE -.-> TOUCH
@@ -284,7 +289,7 @@ graph LR
     class WEB,REACT,VUE player
     class HLS,DASH,WEBRTC protocol
     class H264,AV1,VP9 codec
-    class DRM,ANALYTICS,CONTROLS feature
+    class DRM,ANALYTICS,CONTROLS,LIVECHAT feature
     class KEYBOARD,TOUCH input
     class REACT_LIB,VUE_LIB,BROWSER external
 ```
@@ -512,7 +517,7 @@ The **Package Structure diagram** shows all 85+ modules organized into 8 distinc
 - **Blue (Player Layer)**: Platform-specific implementations (Web, React, Vue, etc.)
 - **Green (Protocol Layer)**: Streaming format handlers (HLS, DASH, WebRTC, etc.)
 - **Orange (Codec Layer)**: Audio/video decoders (H.264, AV1, VP9, etc.)
-- **Purple (Feature Layer)**: Pluggable enhancements (DRM, Analytics, Controls, etc.)
+- **Purple (Feature Layer)**: Pluggable enhancements (DRM, Analytics, Controls, Live Chat, etc.)
 - **Yellow (Input Layer)**: Device input handlers (Keyboard, Touch, Gamepad, etc.)
 - **Pink (Adapter Layer)**: Third-party integrations (Video.js, Shaka Player, etc.)
 - **Light Green (Playground Layer)**: Educational and testing tools
@@ -836,6 +841,131 @@ interface DRMPlugin extends Plugin {
 **Educational Value**: Teaches content protection, EME APIs
 **Testing**: DRM system compatibility tests, license server mocks
 
+#### @video-player/live-chat
+
+**Purpose**: Real-time messaging and interactive chat features for live streaming.
+
+**API Contract**:
+```typescript
+interface LiveChatPlugin extends Plugin {
+  // Connection management
+  connect(streamId: string): Promise<void>
+  disconnect(): void
+  reconnect(): Promise<void>
+
+  // Message handling
+  sendMessage(text: string): Promise<void>
+  onMessage(callback: (message: ChatMessage) => void): void
+  onMessageDeleted(callback: (messageId: string) => void): void
+
+  // Moderation
+  banUser(userId: string): Promise<void>
+  unbanUser(userId: string): Promise<void>
+  deleteMessage(messageId: string): Promise<void>
+  setSlowMode(seconds: number): Promise<void>
+  enableWordFilter(words: string[]): void
+
+  // User management
+  setUserRole(userId: string, role: UserRole): Promise<void>
+  getUserList(): ChatUser[]
+  kickUser(userId: string): Promise<void>
+
+  // UI integration
+  showChat(): void
+  hideChat(): void
+  toggleChat(): void
+  setChatPosition(position: ChatPosition): void
+
+  // Chat replay (for VOD)
+  enableChatReplay(enabled: boolean): void
+  seekChatToTime(time: number): void
+  getChatHistory(startTime: number, endTime: number): ChatMessage[]
+
+  // Emotes and reactions
+  addCustomEmote(emote: CustomEmote): void
+  sendReaction(reaction: ReactionType): Promise<void>
+  onReaction(callback: (reaction: ChatReaction) => void): void
+
+  // Analytics integration
+  trackChatEngagement(): ChatMetrics
+  getChatAnalytics(timeframe: TimeRange): ChatAnalytics
+
+  // Multi-language support
+  setLanguage(language: string): void
+  enableTranslation(enabled: boolean): void
+  translateMessage(messageId: string, targetLanguage: string): Promise<string>
+
+  // Accessibility
+  enableScreenReader(enabled: boolean): void
+  setFontSize(size: FontSize): void
+  enableHighContrast(enabled: boolean): void
+}
+
+interface ChatMessage {
+  id: string
+  userId: string
+  username: string
+  text: string
+  timestamp: number
+  emotes?: EmoteData[]
+  isModerator: boolean
+  isDeleted?: boolean
+}
+
+interface ChatUser {
+  id: string
+  username: string
+  role: UserRole
+  isOnline: boolean
+  joinedAt: number
+  messageCount: number
+}
+
+interface ChatMetrics {
+  totalMessages: number
+  activeUsers: number
+  messagesPerMinute: number
+  engagementRate: number
+  moderationActions: number
+}
+
+enum UserRole {
+  VIEWER = 'viewer',
+  MODERATOR = 'moderator',
+  BROADCASTER = 'broadcaster'
+}
+
+enum ChatPosition {
+  RIGHT = 'right',
+  LEFT = 'left',
+  BOTTOM = 'bottom',
+  OVERLAY = 'overlay'
+}
+```
+
+**Dependencies**: @video-player/core, @video-player/analytics (optional)
+**Technology Stack**: Socket.io, Redis (optional), WebRTC (ultra-low latency), Local Storage
+**Features**:
+- Real-time messaging with WebSockets/SSE
+- Advanced moderation tools (spam filtering, word filtering, slow mode)
+- User role management (viewer, moderator, broadcaster)
+- Custom emote support and reactions
+- Chat overlay integration with video player
+- Chat replay synchronized with VOD timeline
+- Multi-language support and translation
+- Full accessibility compliance
+- Cross-platform compatibility
+
+**Integration Points**:
+- **Video Timeline Sync**: Chat messages synchronized with live stream timeline
+- **Analytics Integration**: Chat engagement metrics feeding into player analytics
+- **Moderation Tools**: Integration with player admin controls
+- **User Authentication**: Seamless integration with existing user systems
+- **Mobile Responsive**: Touch-friendly chat interface for mobile devices
+
+**Educational Value**: Teaches real-time communication, WebSocket protocols, chat moderation systems, accessibility design
+**Testing**: Real-time messaging tests, moderation workflow tests, accessibility compliance tests, performance tests for high-volume chat
+
 ### Input Layer
 
 #### @video-player/keyboard
@@ -1102,7 +1232,7 @@ Each module teaches specific concepts:
 
 - **Protocol modules**: Manifest parsing, adaptive bitrate algorithms
 - **Codec modules**: Hardware acceleration, browser compatibility
-- **Feature modules**: Plugin patterns, provider abstractions
+- **Feature modules**: Plugin patterns, provider abstractions, real-time communication
 - **Input modules**: Event handling, accessibility standards
 - **Adapter modules**: Integration patterns, API translation
 
@@ -1173,6 +1303,7 @@ Teams can own specific module categories:
 - [ ] `@video-player/drm` - Content protection
 - [ ] `@video-player/captions` - Subtitle support
 - [ ] `@video-player/controls` - UI controls framework
+- [ ] `@video-player/live-chat` - Real-time messaging for live streams
 - [ ] Input device handlers (keyboard, touch)
 
 ### Phase 4: Ecosystem Integration (Weeks 7-8)
