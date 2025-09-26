@@ -7,9 +7,10 @@
 
 ## 🚀 Development
 - [Tech Stack](development/Tech-Stack)
-- Setup Guide (Coming Soon)
+- [Setup Guide](development/Setup-Guide)
+- [Testing Strategy](development/Testing-Strategy)
+- [Input Device Handling](development/Input-Device-Handling)
 - Commands (Coming Soon)
-- Testing Strategy (Coming Soon)
 - Performance Guidelines (Coming Soon)
 
 ## 🏗️ Architecture
